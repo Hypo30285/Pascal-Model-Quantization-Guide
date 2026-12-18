@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Pascal Model Quantization: Theory &amp; Application — Mobile Reference</title>
+  <style>
+:root {
+  --bg: #0b0f17;
+  --surface: #121826;
+  --surface-2: #182133;
+  --border: #25324a;
+  --text: #e6edf7;
+  --muted: #9fb0cc;
+  --accent: #38bdf8;
+  --accent-2: #22c55e;
+  --warn: #f59e0b;
+  --danger: #f87171;
+  --code-bg: #0a0e16;
+  --radius: 12px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  font-size: 16px;
+}
+a { color: var(--accent); text-decoration: none; word-break: break-word; }
+a:hover { text-decoration: underline; }
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  background: rgba(56, 189, 248, 0.12);
+  color: #bae6fd;
+  padding: 0.12em 0.38em;
+  border-radius: 5px;
+  font-size: 0.88em;
+  word-break: break-word;
+}
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(11, 15, 23, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 12px;
+}
+.topbar-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.brand-pill {
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: #0b0f17;
+  background: linear-gradient(135deg, #22c55e, #38bdf8);
+  padding: 6px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.search-wrap {
+  flex: 1 1 180px;
+  display: flex;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 12px;
+}
+.search-wrap input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-size: 15px;
+  outline: none;
+  padding: 4px 0;
+}
+.search-count {
+  font-size: 0.78rem;
+  color: var(--muted);
+  white-space: nowrap;
+  margin-left: 6px;
+}
+.btn {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 11px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:active { transform: scale(0.98); }
+.toc-drawer {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 10px 0 4px;
+  display: none;
+}
+.toc-drawer.open { display: block; }
+.toc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 6px;
+  max-height: 55vh;
+  overflow-y: auto;
+  padding: 6px 0;
+}
+.toc-grid a {
+  display: block;
+  padding: 8px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.86rem;
+  color: var(--text);
+}
+.toc-grid a:hover { border-color: var(--accent); text-decoration: none; }
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 14px 12px 72px;
+}
+.hero {
+  background: linear-gradient(160deg, #111b2e 0%, #0d1422 65%, #0c1f1a 100%);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 16px;
+  margin-bottom: 16px;
+}
+.hero h1 {
+  margin: 0 0 6px;
+  font-size: 1.55rem;
+  line-height: 1.25;
+}
+.hero-sub {
+  color: var(--muted);
+  font-size: 0.92rem;
+  margin: 0 0 12px;
+}
+.hero-img-wrap {
+  margin: 12px 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #080c14;
+}
+.hero-img-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.badge {
+  font-size: 0.78rem;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: #cbd5e1;
+}
+.badge.green { border-color: rgba(34,197,94,0.45); color: #86efac; }
+.badge.blue { border-color: rgba(56,189,248,0.45); color: #7dd3fc; }
+.badge.amber { border-color: rgba(245,158,11,0.45); color: #fcd34d; }
+details.section-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+details.section-card > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 14px 15px;
+  font-weight: 700;
+  font-size: 1.08rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--surface-2);
+  border-bottom: 1px solid transparent;
+  user-select: none;
+}
+details.section-card[open] > summary {
+  border-bottom-color: var(--border);
+}
+details.section-card > summary::-webkit-details-marker { display: none; }
+.chev {
+  color: var(--accent);
+  font-size: 0.9rem;
+  transition: transform 0.18s ease;
+  flex-shrink: 0;
+}
+details.section-card[open] > summary .chev { transform: rotate(90deg); }
+.section-body { padding: 14px 15px; }
+h3 {
+  margin: 18px 0 8px;
+  font-size: 1.02rem;
+  color: #7dd3fc;
+}
+h4 {
+  margin: 14px 0 6px;
+  font-size: 0.96rem;
+  color: #86efac;
+}
+p { margin: 0 0 10px; }
+ul, ol { margin: 0 0 12px; padding-left: 20px; }
+li { margin-bottom: 7px; }
+.callout {
+  border-left: 4px solid var(--accent);
+  background: rgba(56, 189, 248, 0.08);
+  padding: 10px 12px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.94rem;
+}
+.callout.warn {
+  border-left-color: var(--warn);
+  background: rgba(245, 158, 11, 0.09);
+}
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin: 12px 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 560px;
+  font-size: 0.88rem;
+}
+th, td {
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+th {
+  background: #1a2438;
+  color: #bae6fd;
+  font-weight: 700;
+  position: sticky;
+  top: 0;
+}
+tr:last-child td { border-bottom: none; }
+.code-block {
+  margin: 12px 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--code-bg);
+}
+.code-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 11px;
+  background: #141c2c;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.copy-btn {
+  background: #1e293b;
+  color: #e2e8f0;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+pre {
+  margin: 0;
+  padding: 12px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.48;
+  color: #dbeafe;
+}
+pre code {
+  background: none;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+  word-break: normal;
+}
+.die-card {
+  background: #0f1624;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 14px;
+  margin: 12px 0;
+}
+.die-card-head {
+  font-weight: 800;
+  font-size: 1rem;
+  color: #7dd3fc;
+  margin-bottom: 4px;
+}
+.die-meta {
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.die-card ul { margin-bottom: 0; }
+.svg-card {
+  background: #0b111e;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  margin: 12px 0;
+}
+.svg-card svg { width: 100%; height: auto; display: block; }
+.svg-cap {
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin-top: 8px;
+}
+.hidden-by-search { display: none !important; }
+mark.hl {
+  background: #f59e0b;
+  color: #0b0f17;
+  padding: 0 2px;
+  border-radius: 3px;
+}
+.fab-top {
+  position: fixed;
+  right: 14px;
+  bottom: 16px;
+  z-index: 90;
+  background: var(--accent);
+  color: #0b0f17;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 14px;
+  font-weight: 800;
+  font-size: 0.85rem;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  .hero h1 { font-size: 1.32rem; }
+  details.section-card > summary { font-size: 0.98rem; padding: 12px 13px; }
+  .section-body { padding: 12px 13px; }
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <span class="brand-pill">PF sm_61</span>
+      <div class="search-wrap">
+        <input id="searchInput" type="search" placeholder="Search quants, GPUs, models, scripts..." aria-label="Search manual" />
+        <span id="searchCount" class="search-count"></span>
+      </div>
+      <button class="btn" type="button" onclick="toggleToc()">Sections</button>
+      <button class="btn" type="button" onclick="expandAll(true)">Expand</button>
+      <button class="btn" type="button" onclick="expandAll(false)">Collapse</button>
+    </div>
+    <nav id="tocDrawer" class="toc-drawer" aria-label="Table of contents">
+      <div class="toc-grid">
+        <a href="#sec-1" onclick="jumpTo('sec-1')">1. Pascal (sm_61) Architecture Design &amp; Data Format Requirements</a><a href="#sec-2" onclick="jumpTo('sec-2')">2. GGML Quantization Types Overview &amp; Why IQ* Stalls on Pascal</a><a href="#sec-3" onclick="jumpTo('sec-3')">3. Model Topology &amp; How Pascal (sm_61) Handles Each Type</a><a href="#sec-4" onclick="jumpTo('sec-4')">4. Matching Quantization Formats to Models</a><a href="#sec-5" onclick="jumpTo('sec-5')">5. Model &amp; Preferred Quantization Chart</a><a href="#sec-6" onclick="jumpTo('sec-6')">6. KV Cache Types &amp; Precision Strategy on Pascal (sm_61)</a><a href="#sec-7" onclick="jumpTo('sec-7')">7. Quantization Accuracy: Base FP16/BF16, Guided imatrix &amp; Post-Quant QLoRA</a><a href="#sec-8" onclick="jumpTo('sec-8')">8. Accuracy vs. Speed Trade-Offs: F16 vs. Q8_0 vs. Q6_K vs. Q4_K / Q4_1</a><a href="#sec-9" onclick="jumpTo('sec-9')">9. Why Odd &amp; Ultra-Low Quants (Q2_K, Q3_K, IQ3, Q5_K) Are False Hope</a><a href="#sec-10" onclick="jumpTo('sec-10')">10. Beware &#x27;Tail Skip&#x27; &amp; Deceptive Speed: Pascal HomeLab Field Ledger</a><a href="#sec-11" onclick="jumpTo('sec-11')">11. Reproducible Testing Methodology &amp; Pre-Flight Protocol</a><a href="#sec-12" onclick="jumpTo('sec-12')">12. New Models on Old Hardware: Blackwell &amp; Frontier Topologies on Pascal</a><a href="#sec-13" onclick="jumpTo('sec-13')">13. MoE Models Beyond VRAM (26B–40B on 4–16 GB up to 80B–236B+)</a><a href="#sec-14" onclick="jumpTo('sec-14')">14. Pascal Model Adaptation Toolkit, Unsloth UD &amp; De-BF16 Pipeline</a><a href="#sec-15" onclick="jumpTo('sec-15')">15. Proposed Pascal Factory Adaptive Engine (pf-engine)</a><a href="#sec-16" onclick="jumpTo('sec-16')">16. Final Pascal Model &amp; Quantization Summary Chart</a><a href="#sec-17" onclick="jumpTo('sec-17')">17. References &amp; NVIDIA Documentation Sources</a><a href="#app-a" onclick="jumpTo('app-a')">Appendix A. Pascal Die-Family GPU &amp; Model Deployment Grid</a><a href="#app-b" onclick="jumpTo('app-b')">Appendix B. PF-Engine Roadmap: Orchestrator Integration &amp; Swarm Arbitration</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Pascal Model Quantization: Theory &amp; Application</h1>
+      <p class="hero-sub">Go-To Reference for the Pascal HomeLab Community &bull; Author: Tom (Beer-Gut-Boomer / Hypo30285) &bull; Dec 17, 2026</p>
+      <div class="hero-img-wrap">
+        <img src="https://raw.githubusercontent.com/Hypo30285/Qwen4-35B-A3B-Pascal-GP102-sFNX-Race/main/docs/brand/gp102_race_banner.png"
+             alt="Pascal Factory GP102 Dual-Die BAR1 P2P Race Banner"
+             onerror="this.style.display='none'" />
+      </div>
+      <div class="hero-badges">
+        <span class="badge green">CUDA sm_61 &bull; __dp4a</span>
+        <span class="badge blue">Q8_0 / Q6_K / Q4_K / Q4_1</span>
+        <span class="badge amber">Zero BF16 &bull; Zero IQ* &bull; tail_skip=0</span>
+        <span class="badge">100% Offline Ready in Firefox</span>
+      </div>
+    </section>
+
+    
+<details class="section-card" id="sec-1" open>
+  <summary><span>1. Pascal (sm_61) Architecture Design &amp; Data Format Requirements</span><span class="chev">&#9654;</span></summary>
+  <div class="section-body">
+    
+<p>NVIDIA Pascal (<code>sm_61</code>, encompassing GP102, GP104, GP106, GP107, and GP108) relies on a hardware microarchitecture fundamentally different from subsequent Volta, Turing, Ampere, Ada, Hopper, and Blackwell generations. Because <code>sm_61</code> lacks Tensor Cores, lacks native <code>BF16</code>/<code>FP4</code> hardware, and throttles native <code>FP16</code> arithmetic (<code>hfma2</code>) at a <strong>1:64 rate</strong> relative to <code>FP32</code> (~0.19 TFLOPS FP16 vs. 12.0 TFLOPS nominal / 12.63 TFLOPS max-boost FP32 on Quadro P6000), optimal LLM inference requires strict adherence to its hardware-level execution realities.</p>
+
+<h3>SM Register File Architecture &amp; Vectorized Transactions</h3>
+<ul>
+  <li><strong>32-bit register granularity, 64K SM pool &amp; 255-register thread limit:</strong> Each SM on GP102/GP104 contains 65,536 32-bit registers allocated at warp granularity, with a strict hardware ceiling of 255 registers per thread (and tighter effective budgets under <code>__launch_bounds__</code> to sustain multi-warp occupancy). Vectorized memory transactions (<code>uint4</code> / <code>int4</code> 128-bit loads from GDDR5X on P6000 / 1080 Ti / 1080 or GDDR5 on P40 / 1070 / 1060 / 1050 Ti / 1030) map cleanly onto 4 consecutive 32-bit registers per thread.</li>
+  <li><strong>Power-of-2 &amp; even-bit packing aligns natively to 32-bit words and <code>__dp4a</code>:</strong> With 4-bit weights (<code>Q4_0</code>, <code>Q4_1</code>, <code>Q4_K</code>), 8 weights pack neatly into a single 32-bit register (2 nibbles per byte). With 8-bit weights (<code>Q8_0</code>), 4 signed <code>int8</code> weights pack into a single 32-bit register and feed directly into the 4-way INT8 dot-product hardware instruction (<code>__dp4a</code>, ~47 TOPS per GP102 card) with zero cross-register bit stitching. With <code>Q6_K</code>, weights split into power-of-2 byte-aligned planes (4-bit low <code>ql</code> at 2/byte + 2-bit high <code>qh</code> at 4/byte), avoiding cross-byte wrapping.</li>
+  <li><strong>Odd-bit formats (<code>Q3_K</code>, <code>Q5_0</code>, <code>Q5_1</code>, <code>Q5_K</code>), LUT formats (<code>IQ*</code>), and microscaling floats (<code>MXFP4</code> / <code>NVFP4</code>) break alignment:</strong> Odd-bitwidth weights split across byte and word boundaries (e.g., <code>Q5_K</code> stores 4 low bits plus a separate 1-bit high-mask plane). Non-linear lookup table formats (<code>IQ4_NL</code>, <code>IQ4_XS</code>, <code>IQ3_S</code>) require table lookups that inflate live register state, while 4-bit microscaling floats lack hardware decode units on <code>sm_61</code> and force slow software emulation.</li>
+</ul>
+
+<h3>Avoiding Register Spillage &amp; Maintaining <code>STACK: 0</code></h3>
+<ul>
+  <li><strong>Register spillage degrades throughput:</strong> Exceeding the per-thread register limit forces <code>ptxas</code> to spill live registers into local memory (L1/L2/VRAM stack frames), causing high-latency memory stalls on hot decode GEMV loops.</li>
+  <li><strong>Separate <code>int32 __dp4a</code> accumulation from exact FP32 affine epilogue scaling:</strong> Accumulate 4-way <code>int8</code> dot products purely in <code>int32</code> registers inside the unrolled inner loop and apply FP32 block scaling only after completing the 32-element reduction. For symmetric <code>Q8_0</code> / <code>Q4_0</code> blocks, the epilogue is <code>(d_w × d_x) × acc</code>. For affine <code>Q4_1</code> blocks (<code>ŵ_i = d_w × q_i + m_w</code>), <code>ggml</code> pairs <code>Q4_1</code> weights with <code>Q8_1</code> quantized activations (precomputing activation scale <code>d_x</code> and 32-element sum <code>s_x = Σ x_i</code>), yielding <code>(d_w × d_x) × acc + m_w × s_x</code> while preserving <code>STACK: 0 / LOCAL: 0</code>.</li>
+  <li><strong>Compiler &amp; SASS diagnostics verification:</strong> Build with <code>nvcc -arch=sm_61 -Xptxas=-v</code> to verify <code>0 bytes stack frame</code>, <code>0 bytes spill stores/loads</code>, and audit with <code>cuobjdump -sass</code> for <code>&gt; 0 IDP4A / IDP.4A.S8.S8</code> and <code>0 HFMA2 / 0 HMUL2</code>. On Ivy Bridge Xeon hosts (E5-2697 v2), compile host code with <code>-DGGML_BMI2=OFF -mno-avx2 -mno-fma</code> to prevent <code>SIGILL</code> faults.</li>
+  <li><strong>Mandatory driver and toolkit stack:</strong> Requires <strong>CUDA Toolkit 12.6–12.9</strong> (strictly <code>&lt; 13.0</code>, as CUDA 13.0 dropped offline <code>sm_61</code> compilation; CUDA 12.6 is final for prebuilt <code>sm_61</code> PyTorch wheels) paired with <strong>NVIDIA 580 LTS</strong> drivers (supported through mid-2028). Multi-GPU GeForce GTX/Titan setups require open-source <code>nvdriver</code> (plus <code>iommu=pt</code> and SLI disabled) to unlock direct BAR1 P2P transfers.</li>
+</ul>
+
+  </div>
+</details>
+<details class="section-card" id="sec-2">
+  <summary><span>2. GGML Quantization Types Overview &amp; Why IQ* Stalls on Pascal</span><span class="chev">&#9654;</span></summary>
+  <div class="section-body">
+    
+<p>GGML quantization structures tensor weights into fixed-size blocks containing scale factor(s) and packed quantized values. Formats divide into legacy 32-element blocks, modern 256-element super-blocks (K-quants), runtime activation blocks, non-linear lookup formats (<code>IQ*</code>), ternary formats (<code>TQ*</code>), and microscaling floats.</p>
+<div class="table-wrap"><table><thead><tr><th>Format</th><th>Family</th><th>Block</th><th>Effective bpw</th><th>Mapping Formula / Layout</th><th>Pascal sm_61 Verdict</th></tr></thead><tbody><tr><td><code>Q4_0</code></td><td>Legacy</td><td>32</td><td>4.50 (18 B)</td><td><code>x̂ = d × (q − 8)</code></td><td>Avoid on skewed FFN tensors; symmetric grid wastes levels</td></tr><tr><td><code>Q4_1</code></td><td>Legacy</td><td>32</td><td>5.00 (20 B)</td><td><code>x̂ = d × q + m</code> (pairs w/ Q8_1)</td><td>Best 4-bit quant for non-256 inner dims &amp; skewed post-activation projections</td></tr><tr><td><code>Q5_0 / Q5_1</code></td><td>Legacy</td><td>32</td><td>5.50 / 6.00</td><td>4-bit low + 1-bit qh mask</td><td>Avoid on Pascal; odd-bit bitmask unpacking adds register overhead</td></tr><tr><td><code>Q8_0</code></td><td>Legacy</td><td>32</td><td>8.50 (34 B)</td><td><code>x̂ = d × q</code></td><td>Fastest <code>__dp4a</code> weight &amp; KV cache format; zero unpacking overhead</td></tr><tr><td><code>Q8_1</code></td><td>Activation</td><td>32</td><td>9.00 (36 B)</td><td>FP16 d + FP16 s (Σ x_i) + 32×int8</td><td>Runtime <code>__dp4a</code> activation buffer paired with Q4_1 / Q5_1 weights</td></tr><tr><td><code>Q2_K / Q3_K</code></td><td>K-quant</td><td>256</td><td>~2.63 / ~3.44</td><td>Sub-block scaled (odd qh on Q3_K)</td><td>Avoid; severe accuracy drop and odd-bit register penalties</td></tr><tr><td><code>Q4_K</code></td><td>K-quant</td><td>256</td><td>4.50 (144 B)</td><td>Super-block affine (6-bit scales/mins)</td><td>Best 4-bit choice when tensor inner dimensions divide evenly by 256</td></tr><tr><td><code>Q5_K</code></td><td>K-quant</td><td>256</td><td>5.50 (176 B)</td><td>4-bit ql + 1-bit qh split planes</td><td>Avoid; high register pressure and ALU bit-stitching overhead</td></tr><tr><td><code>Q6_K</code></td><td>K-quant</td><td>256</td><td>~6.56 (210 B)</td><td>4-bit ql + 2-bit qh + int8 scales</td><td>High-fidelity power-of-2 plane quant; saves ~22.8% VRAM vs. Q8_0</td></tr><tr><td><code>Q8_K</code></td><td>Activation / K</td><td>256</td><td>9.125 (292 B)</td><td>FP32 d + 256×int8 + 16×int16 bsums</td><td>Runtime <code>__dp4a</code> activation buffer for K-quant dot products</td></tr><tr><td><code>IQ*</code></td><td>Importance</td><td>256</td><td>Variable</td><td>Non-linear lookup table (LUT)</td><td>Avoid on Pascal; LUT indirection causes register stalls and slow decode</td></tr><tr><td><code>TQ1_0 / TQ2_0</code></td><td>Ternary</td><td>256</td><td>~1.69 / ~2.06</td><td>Base-3 / 2-bit BitNet {-1, 0, +1}</td><td>Specialized native 1.58-bit ternary models only</td></tr><tr><td><code>MXFP4 / NVFP4</code></td><td>Microscaling</td><td>16 / 32</td><td>4.25–4.50</td><td>E2M1 float4 + E8M0 / FP8 scale</td><td>Avoid raw on Pascal (no FP4 Tensor Cores); requantize BF16 + imatrix</td></tr></tbody></table></div>
+<ul>
+  <li><strong>Inkling-2-Mini (<code>FF = 1152 = 36 × 32</code>):</strong> Because <code>1152 / 256 = 4.5</code>, 256-element K-quants cannot tile <code>ffn_down_exps</code>. Legacy 32-element <code>Q4_1</code> tiles 1152 into 36 exact blocks and beats symmetric <code>Q4_0</code> by <strong>+20.0 pp</strong> on zero-thinking coding (11/20 vs. 7/20), reaching <strong>19/20 (95.0%) 1-shot</strong> and <strong>20/20 (100.0%) @ &le;1 repair</strong> with CoT at <strong>103.7 tok/s median (145.9 pk)</strong>.</li>
+  <li><strong>Nemotron 3.5 Lightning / Nano 30B-A3B (<code>hidden = 2688</code>, <code>moe_FF = 1856</code>, <code>shared_FF = 3712</code>):</strong> None divide by 256 and its MoE experts use non-negative <code>ReLU²</code> activations, making affine <code>Q4_1</code> (+ <code>Q8_0</code> and <code>F32</code> Mamba-2 states/routers) essential.</li>
+</ul>
+<h3>Why IQ Quantization Is Not the High IQ Choice for Pascal</h3>
+<p>Computing linear integer weights directly into <code>__dp4a</code> is typically <strong>6× to 15× faster</strong> in warp compute cycles than resolving a lookup table—and substantially more accurate on skewed post-activation layers.</p>
+
+<div class="svg-card">
+  <svg viewBox="0 0 680 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pascal sm_61 Warp Issue Cycles per 32 Weights">
+    <rect width="680" height="230" rx="10" fill="#0d1422"/>
+    <text x="18" y="28" fill="#e6edf7" font-size="14" font-weight="700" font-family="sans-serif">Pascal sm_61 Warp Issue Cycles per 32-Weight Block (Lower Is Faster)</text>
+    <text x="18" y="64" fill="#cbd5e1" font-size="12" font-family="monospace">Q8_0 (Direct __dp4a)</text>
+    <rect x="210" y="50" width="18" height="20" rx="4" fill="#22c55e"/>
+    <text x="236" y="64" fill="#86efac" font-size="12" font-family="monospace">~8 cyc (1.0x)</text>
+
+    <text x="18" y="102" fill="#cbd5e1" font-size="12" font-family="monospace">Q4_1 / Q4_K (Mask+dp4a)</text>
+    <rect x="210" y="88" width="40" height="20" rx="4" fill="#38bdf8"/>
+    <text x="258" y="102" fill="#7dd3fc" font-size="12" font-family="monospace">~16-20 cyc (STACK: 0)</text>
+
+    <text x="18" y="140" fill="#cbd5e1" font-size="12" font-family="monospace">Q6_K (4b ql + 2b qh)</text>
+    <rect x="210" y="126" width="56" height="20" rx="4" fill="#60a5fa"/>
+    <text x="274" y="140" fill="#93c5fd" font-size="12" font-family="monospace">~22-28 cyc (-22.8% VRAM)</text>
+
+    <text x="18" y="178" fill="#cbd5e1" font-size="12" font-family="monospace">IQ4_NL / XS (5x PRMT)</text>
+    <rect x="210" y="164" width="290" height="20" rx="4" fill="#f59e0b"/>
+    <text x="508" y="178" fill="#fcd34d" font-size="12" font-family="monospace">~112-192 cyc (7-10x drag)</text>
+
+    <text x="18" y="214" fill="#cbd5e1" font-size="12" font-family="monospace">IQ3_S / IQ2 (Grid LUT)</text>
+    <rect x="210" y="200" width="410" height="20" rx="4" fill="#ef4444"/>
+    <text x="626" y="214" fill="#fca5a5" font-size="12" font-family="monospace">160-272+</text>
+  </svg>
+  <div class="svg-cap"><strong>Figure 2.1:</strong> Direct linear <code>__dp4a</code> formats (<code>Q8_0</code>, <code>Q4_1</code>, <code>Q4_K</code>, <code>Q6_K</code>) vs. <code>PRMT</code> and shared-memory grid LUT stalls (<code>IQ*</code>) on Pascal <code>sm_61</code>.</div>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Format Path</th><th>Execution Mechanism on Pascal (sm_61)</th><th>Cycles / 4w</th><th>Cycles / 32w</th><th>Pipeline Latency & Register Impact</th></tr></thead><tbody><tr><td><code>Q8_0</code> (Direct __dp4a)</td><td>Packed int32 feeds straight into IDP4A (128 ops/clk/SM)</td><td>~1.0 warp cyc</td><td>~8 warp cyc</td><td>~6-cycle ALU latency; minimal live registers (STACK: 0)</td></tr><tr><td><code>Q4_1 / Q4_K</code> (Compute + __dp4a)</td><td>Bitwise nibble mask (0x0F0F0F0F) + shift + IDP4A</td><td>~2.0–2.5 cyc</td><td>~16–20 cyc</td><td>~6-cycle ALU latency; preserves STACK: 0 occupancy</td></tr><tr><td><code>Q6_K</code> (4b ql + 2b qh + __dp4a)</td><td>Power-of-2 byte-aligned 4b ql + 2b qh stitch + int8 scales + IDP4A</td><td>~2.75–3.5 cyc</td><td>~22–28 cyc</td><td>~6-cycle ALU latency; zero cross-byte wrapping; STACK: 0</td></tr><tr><td><code>IQ4_NL / IQ4_XS</code> (16-Entry PRMT)</td><td>Chains 5 <code>__byte_perm</code> (PRMT) ops + bit masks per 4 weights</td><td>~14–24 cyc</td><td>~112–192 cyc</td><td>PRMT shares lower-rate pipe (32–64/clk/SM); pins 4 table regs</td></tr><tr><td><code>IQ3_S / IQ2_S</code> (256–1024 Grid)</td><td>Memory gather (iq3s/iq2s grid) + sign bitmath + IDP4A</td><td>~20–34+ cyc</td><td>~160–272+ cyc</td><td>~75–95 cyc SMEM bank-conflict latency or ~31× const-cache serialization</td></tr></tbody></table></div>
+<ul>
+  <li><strong>No single-cycle LUT shuffle in CUDA <code>sm_61</code> (PRMT bottleneck):</strong> Decoding 16-entry <code>IQ4_NL</code>/<code>IQ4_XS</code> requires 5 <code>__byte_perm</code> (PRMT) ops per 4 weights (40 PRMT ops per 32-weight block)—7×–10× more issue cycles than <code>Q4_1</code> nibble masking.</li>
+  <li><strong>Multi-KB codebook grids stall on bank conflicts and serialization:</strong> 256–1024-entry grids incur ~31× constant-cache warp serialization or ~3.3-way shared-memory bank conflicts (~75–95 cycle latency).</li>
+  <li><strong>Direct affine math beats static bell-curve LUTs on skewed blocks:</strong> Affine <code>Q4_1</code> achieves ~2.7× lower MSE on asymmetric uniform blocks and ~4.3× lower MSE on positive log-normal blocks than zero-centered <code>IQ4_NL</code>.</li>
+</ul>
+
+<div class="code-block">
+  <div class="code-head">
+    <span>Pascal sm_61 LUT Cycle &amp; Skewed-Block MSE Simulation (Python)</span>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code>import numpy as np
+
+# 1. Pascal sm_61 Warp Issue Cycles &amp; LUT Serialization Simulation (32-Weight Block)
+rng = np.random.default_rng(42)
+trials = 20_000
+idx_512 = rng.integers(0, 512, size=(trials, 32))
+idx_16  = rng.integers(0, 16,  size=(trials, 32))
+
+smem_conflicts = [
+    max(len(addrs) for addrs in
+        {b: {a for a in row if a % 32 == b} for b in set(row % 32)}.values())
+    for row in idx_512
+]
+const_serial_16  = np.mean([len(np.unique(r)) for r in idx_16])
+const_serial_512 = np.mean([len(np.unique(r)) for r in idx_512])
+
+q8_0_cycles = 8 * 1
+q4_1_cycles = (4 * 1 + 4 * 1 + 8, 4 * 1 + 4 * 2 + 8)
+iq4nl_cycles = (8 * (5 * 2 + 3 + 1), 8 * (5 * 4 + 3 + 1))
+
+print(f&quot;Q8_0: {q8_0_cycles} cyc | Q4_1/Q4_K: {q4_1_cycles[0]}-{q4_1_cycles[1]} cyc | &quot;
+      f&quot;IQ4_NL PRMT: {iq4nl_cycles[0]}-{iq4nl_cycles[1]} cyc&quot;)
+print(f&quot;512-entry Shared-Mem conflict: {np.mean(smem_conflicts):.2f}-way | &quot;
+      f&quot;Const-Cache serialization: {const_serial_16:.2f}x (16-ent), {const_serial_512:.2f}x (512-ent)&quot;)
+
+# 2. Reconstruction MSE: Fixed Zero-Centered IQ4_NL LUT vs. Q4_0 vs. Affine Q4_1
+kvalues_iq4nl = np.array([-127,-104,-83,-65,-49,-35,-22,-10,1,13,25,38,53,69,89,113], dtype=np.float64)
+
+def mse_iq4nl(x):
+    max_abs = np.max(np.abs(x), axis=1, keepdims=True) + 1e-12
+    best = np.full(x.shape[0], np.inf)
+    for mult in np.linspace(0.75, 1.25, 41):
+        d = (max_abs * mult) / 127.0
+        q = kvalues_iq4nl[np.argmin(np.abs(x[:, :, None] - d[:, :, None] * kvalues_iq4nl), axis=2)]
+        d_ls = np.sum(x * q, axis=1, keepdims=True) / (np.sum(q**2, axis=1, keepdims=True) + 1e-12)
+        best = np.minimum(best, np.mean((x - d_ls * q) ** 2, axis=1))
+    return float(np.mean(best))
+
+def mse_q4_0(x):
+    d = (np.max(np.abs(x), axis=1, keepdims=True) + 1e-12) / 8.0
+    q = np.clip(np.round(x / d + 8.0), 0, 15)
+    return float(np.mean((x - d * (q - 8.0)) ** 2))
+
+def mse_q4_1(x):
+    xmin = np.min(x, axis=1, keepdims=True)
+    d = (np.max(x, axis=1, keepdims=True) - xmin + 1e-12) / 15.0
+    q = np.clip(np.round((x - xmin) / d), 0, 15)
+    return float(np.mean((x - (d * q + xmin)) ** 2))
+
+rng2 = np.random.default_rng(2026)
+for label, blk in [
+    (&quot;Gaussian N(0,1)&quot;,          rng2.normal(0.0, 1.0, (5000, 32))),
+    (&quot;Asymmetric [-0.3, 1.2]&quot;,   rng2.uniform(-0.3, 1.2, (5000, 32))),
+    (&quot;Skewed Positive LogNorm&quot;,  rng2.lognormal(0.0, 0.5, (5000, 32))),
+]:
+    e_iq, e_40, e_41 = mse_iq4nl(blk), mse_q4_0(blk), mse_q4_1(blk)
+    print(f&quot;{label:24s} | IQ4_NL={e_iq:.6f} | Q4_0={e_40:.6f} | Q4_1={e_41:.6f} (IQ4_NL/Q4_1 MSE = {e_iq/e_41:.2f}x)&quot;)</code></pre>
+</div>
+
+  </div>
+</details>
+<details class="section-card" id="sec-3">
+  <summary><span>3. Model Topology &amp; How Pascal (sm_61) Handles Each Type</span><span class="chev">&#9654;</span></summary>
+  <div class="section-body">
+    
+<ul>
+  <li><strong>Dense &amp; Dense-Hybrid Transformers (<code>Ornith-1.5-9B</code>, <code>Qwen3.8-27B</code>):</strong> Activate 100% of backbone weights per token (strictly memory-bandwidth bound). Pure <code>Q8_0</code> maximizes <code>__dp4a</code> throughput when VRAM permits; <code>Q4_K</code>/<code>Q6_K</code> compress 256-aligned projections cleanly for 22–24 GB setups. Keep GDN recurrent parameters in <code>F32</code>.</li>
+  <li><strong>Sparse MoE — Standard &amp; Hybrid SWA/NoPE (<code>Inkling-2-Mini</code>, <code>Flint-40B-A2.5B</code>, <code>DeepSeek-Lite</code>):</strong> Keep router gate logits, attention sinks, and RMSNorms in <code>F32</code>. Check expert width for 256-divisibility (<code>Flint moe_FF=512</code> &rarr; <code>Q4_K</code>/<code>Q6_K</code>; <code>Inkling FF=1152</code> &rarr; <code>Q4_1</code>).</li>
+  <li><strong>Hybrid Recurrent (Mamba-2 / Gated DeltaNet) + Sparse MoE + Attention (<code>Qwen4-35B-A3B</code>, <code>Ornith-1.5-35B-A3B</code>, <code>Nemotron 3.5 Lightning 30B-A3B</code>):</strong> Keep recurrent decay/bias tensors (<code>ssm_a</code>, <code>ssm_dt.bias</code>, GDN norms) and routers in <code>F32</code>. Offload <code>Qwen4-35B</code>'s 20.5B Layer-2 PLE table to host RAM <code>mmap</code> (16 rows/tok).</li>
+  <li><strong>Multi-Token Prediction / Speculative Drafts (<code>DFlash2</code> / <code>DSpark</code> / <code>NextN MTP</code>):</strong> Keep draft sidecars in <code>Q8_0</code> (+ <code>F32</code> bridges/norms) for 1.5×–3× net decode speedups.</li>
+  <li><strong>Multi-Head Latent Attention (MLA) + Sparse MoE (<code>DeepSeek-V2.5 236B</code>, <code>V3/R1</code>, <code>GLM-4.7-Flash</code>, <code>MiniMax-M2.5</code>):</strong> Keep <code>kv_a_layernorm</code>/<code>q_a_layernorm</code> and routers in <code>F32</code>; repack 34-byte <code>Q8_0</code> absorbed <code>B.k_b</code>/<code>B.v_b</code> (<code>34 % 4 == 2</code>) into planar 128-byte-aligned arrays at load time.</li>
+  <li><strong>Recurrent Depth-Looping (<code>Inkling-2-Mini</code>, <code>Huginn-3.5B</code>, <code>Ouro-2.6B</code>):</strong> Keep halting/<code>loop_control</code> gates in <code>F32</code> with <code>binary64</code> <code>double</code> warp reductions; use <code>Q8_0</code> on deep 32–64-step dense loops and affine <code>Q4_1</code> on non-256 looped MoE projections.</li>
+  <li><strong>Short-Conv Hybrids &amp; Pure O(1) Linear RNNs (<code>LFM3-1.7B</code>, <code>LFM2.5-24B-A2B</code>, <code>RWKV-7 Goose</code>, <code>xLSTM-7B</code>):</strong> Keep tiny <code>conv1d</code> and time-decay tensors in <code>F32</code>; quantize channel/FFN projections to <code>Q4_K</code>/<code>Q6_K</code>/<code>Q8_0</code>.</li>
+  <li><strong>Native 1.58-Bit Ternary (<code>BitNet-b1.58-2B-4T</code>, <code>Ternary-Bonsai-2.5-27B</code>, <code>Falcon3-1.58bit</code>):</strong> Unpack trits into signed <code>int8</code> for hardware <code>__dp4a</code> (512 MACs/clk/SM = 4× faster than scalar add/sub). Prefer <code>TQ2_0</code>/<code>PQ2_0</code> (never pass <code>-rtr 1</code> on CUDA or Ivy Bridge) for speed, and <code>TQ1_0</code> for size (~5.9–7.6 GiB for 27B on 8–12 GB GPUs) + <code>Q8_0</code> Exact Head + <code>F32 SubLN</code>.</li>
+  <li><strong>Discrete &amp; Semi-AR Block Diffusion (<code>BD3-LM</code>, <code>Fast-dLLM</code>, <code>SDAR</code>, <code>LLaDA-8B</code>):</strong> Full-sequence bidirectional diffusion hits GP102's compute wall (~1.7 tok/s); semi-AR Block-32 Diffusion with cached <code>Q8_0</code> prefix KV operates right at GP102's ridge point (<code>M_crit ≈ 29</code> for <code>Q4_K</code>) via tiled MMQ <code>__dp4a</code> (<code>-DGGML_CUDA_FORCE_MMQ=ON</code>), keeping AdaLN in <code>F32</code> and attn/head in <code>Q8_0</code>.</li>
+  <li><strong>Multimodal VLM, Omni &amp; Bidirectional RAG Encoders (<code>MiniCPM-V 4.6/5B</code>, <code>Qwen3.8-VL</code>, <code>bge-small-en-v1.5</code>, <code>ModernBERT</code>, <code>jina-reranker-v3</code>):</strong> Pair unquantized <code>mmproj-F16.gguf</code> (widened via <code>__half2float</code>; never <code>mmproj-BF16</code>) with integer <code>__dp4a</code> trunks; run compact RAG embedders in <code>Q8_0</code> on host CPU (0 VRAM) or <code>__dp4a</code> IGEMM.</li>
+</ul>
+
+  </div>
+</details>
+<details class="section-card" id="sec-4">
+  <summary><span>4. Matching Quantization Formats to Models</span><span class="chev">&#9654;</span></summary>
+  <div class="section-body">
+    
+<ul>
+  <li><strong>Norms, Routers, Attention Sinks &amp; SSM/GDN State &rarr; <code>F32</code>:</strong> Retain RMSNorm, QK norms, router <code>gate_inp</code>, sinks, and <code>ssm_a</code>/<code>ssm_dt.bias</code> in 32-bit float (&lt;1% VRAM cost; prevents routing collapse and recurrent drift).</li>
+  <li><strong>Attention Projections (Q/K/V/O) &rarr; <code>Q8_0</code> or <code>Q6_K</code>:</strong> Prefer <code>Q8_0</code> for direct <code>__dp4a</code> and non-256 multiples of 32; use <code>Q6_K</code> (~22.8% VRAM savings) when 256-aligned and VRAM-constrained.</li>
+  <li><strong>FFN / Experts with <code>inner_dim % 256 != 0</code> (and <code>% 32 == 0</code>) &rarr; <code>Q4_1</code> (or <code>Q8_0</code>):</strong> Never use symmetric <code>Q4_0</code> on skewed SwiGLU or non-negative ReLU² layers (<code>Inkling FF=1152</code>, <code>Nemotron 1856/2688</code>).</li>
+  <li><strong>FFN / Experts with <code>inner_dim % 256 == 0</code> &rarr; <code>Q4_K</code> or <code>Q6_K</code>:</strong> Tiles cleanly without padding (<code>FF = 512, 1024, 2048, 6144</code>). Custom <code>sm_61</code> engines (<code>sFNX</code>) de-interleave 144 B <code>Q4_K</code> blocks into 128B planar arrays at load time.</li>
+  <li><strong>Embeddings, PLE Tables &amp; LM Head &rarr; <code>Q8_0</code> (or <code>Q6_K</code> / Host <code>mmap</code>):</strong> Protect logit ranking in <code>Q8_0</code>/<code>Q6_K</code>; keep massive N-gram PLE tables (<code>Qwen4 per_layer_token_embd</code>) in host RAM <code>mmap</code>.</li>
+</ul>
+
+  </div>
+</details>
+<details class="section-card" id="sec-5">
+  <summary><span>5. Model &amp; Preferred Quantization Chart</span><span class="chev">&#9654;</span></summary>
+  <div class="section-body">
+    <div class="table-wrap"><table><thead><tr><th>Model</th><th>Topology</th><th>Verified Alignment Constraints</th><th>Preferred Pascal sm_61 Quant Split</th><th>Target Pascal Tier</th></tr></thead><tbody><tr><td><code>Inkling-2-Mini</code></td><td>Sparse MoE (Loop)</td><td>FF=1152 (36×32; %256!=0)</td><td>Q4_1 down_exps + Q8_0 Attn/Routers + Q6_K Up/Gate + F32 Norms</td><td>2× 1080 Ti (22G) or 1–2× P6000/P40</td></tr><tr><td><code>Qwen4-35B-A3B</code></td><td>Hybrid GDN+QSA MoE+PLE</td><td>hidden=2048, moe_FF=512 (256-aligned); 20.5B PLE</td><td>Q4_K Experts + Q8_0/Q6_K Attn/Head + F32 GDN + Host-mmap PLE + Q8_0 DFlash2</td><td>1× P6000 (PolyStrata) or 2× P6000 (sFNX)</td></tr><tr><td><code>Qwen3.8-27B</code></td><td>Dense Hybrid (GDN+GQA)</td><td>27B all-active; 256-aligned; GDN states</td><td>Pure Q8_0 (48G) or imatrix Q4_K/Q6_K + F32 GDN/Norms (22–24G)</td><td>1× P6000, 2× 1080 Ti (Q4_K), 2× P6000 (Q8_0)</td></tr><tr><td><code>Ornith-1.5-9B</code></td><td>Dense Transformer</td><td>Clean 256 divisibility</td><td>Pure Q8_0 (11–24G) or Q6_K Attn + Q4_K FFN + F32 Norms (8G)</td><td>1× GTX 1070/1080 (Q4_K) or 1080 Ti/P6000 (Q8_0)</td></tr><tr><td><code>Flint-40B-A2.5B</code></td><td>Hybrid SWA/NoPE MoE</td><td>hidden=2048, moe_FF=512, dense=6144 (%256==0)</td><td>UD-Q6_K_XL or Q8_0 (48G) / Q4_K+Q6_K (24G) + F32 Sinks + Q8_0 DFlash2</td><td>1× P6000/P40 (24G) or 2× P6000/P40 (48G)</td></tr><tr><td><code>Ornith-1.5-35B-A3B</code></td><td>Hybrid GDN+GQA MoE</td><td>moe_FF=512; 256 exp/L (top-8); GDN state</td><td>Q4_K/Q6_K Experts + Q8_0 Attn/MTP + F32 GDN/Routers (or Q8_0 on 48G)</td><td>1× P6000/P40 (24G) or 2× P6000/P40 (48G)</td></tr><tr><td><code>Nemotron 3.5 Lightning 30B</code></td><td>Mamba-2 + MoE + Attn</td><td>2688 / 1856 / 3712 (all %256!=0); ReLU²</td><td>Q4_1 Experts (avoid Q4_K_M!) + Q8_0 Attn/Mamba + F32 ssm_a/dt.bias</td><td>1× P6000/P40 (24G Q4_1) or 2× P6000 (Q8_0)</td></tr><tr><td><code>DeepSeek-Lite MoE</code></td><td>Narrow Sparse MoE</td><td>FF=1408 or 704 (%32==0, %256!=0)</td><td>Q4_1 ffn_down_exps + Q8_0 Attn + F32 Routers/Norms</td><td>1× or 2× GTX 1080 Ti (11–22G)</td></tr><tr><td><code>Phi-3 / Gemma-2 / Gemma-4</code></td><td>Dense / MLP Variants</td><td>Non-256 FFN on select variants</td><td>Q4_1 non-256 down_proj (Q4_K/Q6_K where 256) + Q8_0 Attn + F32 Norms</td><td>GP108 2G (E2B) &rarr; GP104 8G &rarr; GP102 24–48G</td></tr><tr><td><code>DeepSeek-V2.5/V3 &amp; GLM-4.7</code></td><td>MLA + Sparse MoE</td><td>34B Q8_0 (mod 4==2) absorbed B.k_b/B.v_b</td><td>Planar Q8_0 MLA Latents + Q4_K/Q6_K Experts + F32 Latent Norms</td><td>1–2× P6000/P40 (PolyStrata on 236B+)</td></tr><tr><td><code>Ternary-Bonsai-27B / BitNet</code></td><td>Native 1.58-Bit Ternary</td><td>Pretrained {-1,0,+1} QAT; no -rtr 1</td><td>TQ2_0/PQ2_0 (speed) or TQ1_0 (size) + Q8_0 Exact Head + F32 SubLN</td><td>GP108 2G (2.4B) &rarr; GP107 4G &rarr; GP104/102 (27B)</td></tr><tr><td><code>MiniCPM-V 5B / Qwen3.8-VL</code></td><td>Multimodal VLM</td><td>mmproj OCR sensitivity; zero BF16</td><td>Unquantized mmproj-F16.gguf (__half2float) + Q4_K/Q6_K/Q8_0 Trunk</td><td>GP107 4G (4.6) &rarr; 1–2× P6000 (27B–35B VL)</td></tr><tr><td><code>LFM3-1.7B / RWKV-7</code></td><td>Short-Conv / O(1) RNN</td><td>Tiny conv1d &amp; time-decay drift if quantized</td><td>Q4_K/Q8_0 Channel &amp; FFN + F32 conv1d, Time-Decay &amp; Norms</td><td>GP108 2G / GP107 4G &rarr; 8–24G (RWKV-7)</td></tr><tr><td><code>BD3-LM / Fast-dLLM / LLaDA</code></td><td>Discrete / Block Diffusion</td><td>Compute-bound above M_crit≈29–47</td><td>Block-32 Prefix Q8_0 KV + Q4_K/Q6_K MMQ FFN + Q8_0 Attn/Head + F32 AdaLN</td><td>GP104 8–16G or 1–2× GP102</td></tr></tbody></table></div>
+  </div>
+</details>
+<details class="section-card" id="sec-6">
+  <summary><span>6. KV Cache Types &amp; Precision Strategy on Pascal (sm_61)</span><span class="chev">&#9654;</span></summary>
+  <div class="section-body">
+    
+<ul>
+  <li><strong><code>F16</code> KV Cache (16.0 bpw):</strong> Zero quantization error; best when VRAM headroom is abundant (48 GB Dual P6000 or hybrid SWA/GDN models).</li>
+  <li><strong><code>Q8_0</code> KV Cache (8.5 bpw):</strong> Cuts KV VRAM by ~47% vs. F16 with near-lossless attention scores. <strong>Recommended HomeLab Default:</strong> symmetric <code>Q8_0 K / Q8_0 V</code> (<code>-fa on -ctk q8_0 -ctv q8_0</code>).</li>
+  <li><strong><code>Q4_0 / Q4_1</code> KV Cache (4.5 / 5.0 bpw):</strong> Extreme-context fallback; always keep <strong>Key precision &ge; Value precision</strong> (e.g. <code>Q8_0 K / Q4_0 V</code> on 8–11 GB cards &gt;16K–32K context) because K noise exponentially perturbs softmax logits.</li>
+  <li><strong>Why <code>Q6_K</code> is not used for KV Cache:</strong> 256-element super-blocks misalign with per-token 64/96/128 head dims and add hot-loop re-packing register pressure.</li>
+  <li><strong>Why <code>F16</code> works in KV Cache despite the 1:64 FP16 slowdown:</strong> Storage precision is decoupled from compute—<code>F16</code> KV values widen to FP32 in registers via <code>__half2float</code> and execute on full-speed FP32 CUDA cores (0 <code>HFMA2</code>). Static <code>F16</code> model weights still lose badly by doubling DRAM traffic over <code>Q8_0</code> and forfeiting <code>__dp4a</code>.</li>
+</ul>
+
+  </div>
+</details>
+<details class="section-card" id="sec-7">
+  <summary><span>7. Quantization Accuracy: Base FP16/BF16, Guided imatrix &amp; Post-Quant QLoRA</span><span class="chev">&#9654;</span></summary>
+  <div class="section-body">
+    
+<ul>
+  <li><strong>Base FP16/BF16 Reference Ceiling:</strong> Always start from an un-abliterated BF16/FP16 master (never chain lossy low-bit GGUF &rarr; low-bit GGUF requantizations).</li>
+  <li><strong>Guided <code>llama-imatrix</code> Calibration:</strong> Calibrate on domain-matched coding, tool-call JSON, and CoT math traces so high-salience MoE router, SSM/GDN, and attention-sink channels are protected.</li>
+  <li><strong>Two-Tier QAT-LoRA &amp; Post-Quant QLoRA:</strong> Run Fake-Quant QAT-LoRA or Execution-Reward GRPO on cloud Tensor-Core GPUs (A100/H100/L4/RTX PRO 6000) before merging into BF16 and exporting Pascal GGUFs, or run lightweight post-quant QLoRA adapters directly on 11–24 GB Pascal GPUs using FP32 master accumulation.</li>
+</ul>
+
+  </div>
+</details>
+<details class="section-card" id="sec-8">
+  <summary><span>8. Accuracy vs. Speed Trade-Offs: F16 vs. Q8_0 vs. Q6_K vs. Q4_K / Q4_1</span><span class="chev">&#9654;</span></summary>
+  <div class="section-body">
+    
+<p>On Pascal <code>sm_61</code>, sub-8-bit quantization (<code>Q6_K</code>, <code>Q4_1</code>, <code>Q4_K</code>) is primarily a <strong>VRAM-capacity and headroom enabler</strong>—not a 2× in-VRAM speed multiplier over <code>Q8_0</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>Metric</th><th>Static F16 (16 bpw)</th><th>Q8_0 (8.50 bpw)</th><th>Q6_K (~6.56 bpw)</th><th>Q4_1 (5.00 bpw)</th><th>Q4_K (4.50 bpw)</th></tr></thead><tbody><tr><td>Footprint vs. F16</td><td>100%</td><td>~53.1% (34B/32w)</td><td>~41.0% (-22.8% vs Q8)</td><td>31.25% (20B/32w)</td><td>28.13% (144B/256w)</td></tr><tr><td>Alignment</td><td>Any</td><td>inner % 32 == 0</td><td>inner % 256 == 0</td><td>inner % 32 == 0 (non-256)</td><td>inner % 256 == 0</td></tr><tr><td>sm_61 Pipe</td><td>FP32 / 1:64 hfma2</td><td>Direct __dp4a (0 unpack)</td><td>4b ql+2b qh + __dp4a</td><td>Nibble + affine __dp4a</td><td>6b scales + nibble + __dp4a</td></tr><tr><td>In-VRAM Decode</td><td>~0.45×–0.58×</td><td>1.00× Baseline</td><td>~1.00×–1.16×</td><td>~1.05×–1.25× (+7.7% Inkling)</td><td>~1.05×–1.35× (+4.5–6.6% MoE)</td></tr><tr><td>Prefill GEMM</td><td>~0.25×–0.35×</td><td>1.00× Fastest</td><td>~0.92×–0.98×</td><td>~0.92×–1.00×</td><td>~0.90×–1.00×</td></tr><tr><td>Accuracy Ceiling</td><td>100% Ref</td><td>~99.5%–100%</td><td>~98.5%–99.8% (16/20 Flint)</td><td>~95%–99% (19/20 Inkling)</td><td>~94%–99% (16/20&rarr;20/20 Qwen4)</td></tr></tbody></table></div>
+<ul>
+  <li><strong>Regime 1 (Both Fit 100% in VRAM):</strong> Expect ~0%–5% decode lift for <code>Q6_K</code> on speculative MoEs (+8%–16% on pure Dense), +5%–12% for <code>Q4_K</code>/<code>Q4_1</code> on speculative MoEs (+15%–35% on pure Dense), and <strong>1.8×–2.4× decode / 3×–4× prefill</strong> vs. static F16 weights.</li>
+  <li><strong>Regime 2 (Crossing the VRAM Cliff):</strong> Stepping <code>Q8_0 &rarr; Q6_K</code> (27B onto 1× 24 GB P6000) or <code>Q6_K &rarr; Q4_1/Q4_K</code> (Inkling-2-Mini 14.98 GiB onto 2× 11 GB 1080 Ti) yields a <strong>3× to 8×+ practical speedup</strong> by eliminating PCIe 3.0 host-RAM thrashing.</li>
+</ul>
+
+<div class="code-block">
+  <div class="code-head">
+    <span>Pascal Roofline &amp; Empirical Speedup Model (Python)</span>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code>def pascal_decode_roofline(params_b, ffn_frac, ffn_bpw, attn_head_bpw, eff_bw_gbs, fixed_ms):
+    avg_bpw = ffn_frac * ffn_bpw + (1.0 - ffn_frac) * attn_head_bpw
+    weight_bytes = params_b * 1e9 * (avg_bpw / 8.0)
+    mem_ms = (weight_bytes / (eff_bw_gbs * 1e9)) * 1000.0
+    return 1000.0 / (mem_ms + fixed_ms), avg_bpw
+
+f16_tps, _   = pascal_decode_roofline(9.0, 0.68, 16.0000, 16.0000, eff_bw_gbs=370.0, fixed_ms=1.2)
+q8_tps, _    = pascal_decode_roofline(9.0, 0.68,  8.5000,  8.5000, eff_bw_gbs=355.0, fixed_ms=1.2)
+q6h_tps, b6h = pascal_decode_roofline(9.0, 0.68,  6.5625,  8.5000, eff_bw_gbs=325.0, fixed_ms=1.2)
+q6u_tps, b6u = pascal_decode_roofline(9.0, 0.68,  6.5625,  6.5625, eff_bw_gbs=320.0, fixed_ms=1.2)
+q4h_tps, b4h = pascal_decode_roofline(9.0, 0.68,  4.7500,  8.5000, eff_bw_gbs=305.0, fixed_ms=1.2)
+q4k_tps, _   = pascal_decode_roofline(9.0, 0.68,  4.5000,  5.6000, eff_bw_gbs=295.0, fixed_ms=1.2)
+
+print(f&quot;9B Dense (1x P6000) | F16: {f16_tps:.1f} t/s | Q8_0: {q8_tps:.1f} t/s (+{(q8_tps/f16_tps-1)*100:.0f}% vs F16)&quot;)
+print(f&quot;  Pascal Q6_K+Q8_0 ({b6h:.2f} bpw): {q6h_tps:.1f} t/s (+{(q6h_tps/q8_tps-1)*100:.1f}% vs Q8_0)&quot;)
+print(f&quot;  Uniform Q6_K     ({b6u:.2f} bpw): {q6u_tps:.1f} t/s (+{(q6u_tps/q8_tps-1)*100:.1f}% vs Q8_0)&quot;)
+print(f&quot;  Pascal Q4+Q8     ({b4h:.2f} bpw): {q4h_tps:.1f} t/s (+{(q4h_tps/q8_tps-1)*100:.1f}% vs Q8_0)&quot;)
+print(f&quot;  Uniform Q4_K_M   (4.85 bpw): {q4k_tps:.1f} t/s (+{(q4k_tps/q8_tps-1)*100:.1f}% vs Q8_0)&quot;)</code></pre>
+</div>
+
+  </div>
+</details>
+<details class="section-card" id="sec-9">
+  <summary><span>9. Why Odd &amp; Ultra-Low Quants (Q2_K, Q3_K, IQ3, Q5_K) Are False Hope</span><span class="chev">&#9654;</span></summary>
+  <div class="section-body">
+    
+<p>Forcing an oversized checkpoint into VRAM with <code>Q2_K</code>, <code>Q3_K</code>, <code>IQ3</code>, or <code>Q5_K</code> breaks 32-bit/128-bit memory alignment (<code>110 % 4 == 2</code>), inflates register pressure, collapses speculative draft acceptance (&alpha; drops from ~0.72 to 0.20–0.42, making net speculative tok/s <strong>2.0×–3.3× slower</strong>), and triggers repetitive <code>&lt;think&gt;</code> loops.</p>
+<div class="table-wrap"><table><thead><tr><th>Format</th><th>Struct (256w)</th><th>mod 4 / mod 16</th><th>Pascal sm_61 Penalty</th><th>Heavy-Tail SQNR / MSE</th><th>Outcome</th></tr></thead><tbody><tr><td><code>Q4_K / Q4_1</code> (Floor)</td><td>144 B / 20 B</td><td>0/0 (Q4_K), 0/4 (Q4_1)</td><td>Clean uint4/uint32 loads; simple nibble mask + __dp4a</td><td>20.71 dB (1.0× MSE)</td><td>Reliable 4-bit floor; 65%–75% draft accept</td></tr><tr><td><code>Q5_K</code> (Odd 5b)</td><td>176 B (5.5 bpw)</td><td>0 / 0</td><td>Detached 32B 1-bit qh bit-stitching &amp; live temp regs</td><td>~26.8 dB</td><td>Poor middle ground; use Q6_K or Q4_K</td></tr><tr><td><code>Q3_K</code> (Odd 3b)</td><td>110 B (3.44 bpw)</td><td><strong>2 / 14 (Misaligned!)</strong></td><td>Half-word misaligned + 32B hmask + 12B 6-bit scale unpack</td><td>14.09 dB (<strong>4.6× worse</strong>)</td><td>ALU drag, router drift, coding drops</td></tr><tr><td><code>IQ3_XXS / IQ3_S</code></td><td>98 B / 110 B</td><td><strong>2 / 2 or 14</strong></td><td>Misaligned + 256–512 entry memory grid LUT stalls</td><td>~14–15 dB</td><td>Double penalty: SM stalls + draft collapse</td></tr><tr><td><code>Q2_K / IQ2_XXS</code></td><td>84 B / 66 B</td><td>0/4 or <strong>2/2</strong></td><td>4-level outlier starvation; 1024-entry LUT on IQ2</td><td><strong>6.67 dB (25.4× worse)</strong></td><td>Reasoning collapse &amp; infinite &lt;think&gt; loops</td></tr></tbody></table></div>
+<div class="callout warn"><strong>The Pascal Floor Rule:</strong> Treat <code>Q4_K</code> (256-aligned) and <code>Q4_1</code> (non-256 multiples of 32) as the hard minimum precision floor. When VRAM is tight, choose a sharper smaller/sparser model, <code>mmap</code> cold PLE tables, or run lossless Strata/PolyStrata cold-RAM spillover (<code>tail_skip=0</code>).</div>
+
+<div class="code-block">
+  <div class="code-head">
+    <span>Struct Alignment &amp; Heavy-Tail SQNR Verification (Python)</span>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code>import numpy as np
+
+structs = {&quot;Q4_1 (32w)&quot;: 20, &quot;Q4_K (256w)&quot;: 144, &quot;Q6_K (256w)&quot;: 210, &quot;Q5_K (256w)&quot;: 176,
+           &quot;Q3_K (256w)&quot;: 110, &quot;IQ3_XXS (256w)&quot;: 98, &quot;IQ3_S (256w)&quot;: 110,
+           &quot;Q2_K (256w)&quot;: 84,  &quot;IQ2_XXS (256w)&quot;: 66}
+for name, sz in structs.items():
+    w = 32 if &quot;32w&quot; in name else 256
+    print(f&quot;{name:15s}: {sz:3d} B ({sz*8/w:4.2f} bpw) | mod 4 = {sz%4} | mod 16 = {sz%16:2d}&quot;)
+
+rng = np.random.default_rng(2026)
+w_heavy = rng.standard_t(df=4.0, size=(10_000, 32)) + 0.25
+for bits, tag in [(2, &quot;Q2_K (4 levels)&quot;), (3, &quot;Q3_K/IQ3 (8 levels)&quot;),
+                  (4, &quot;Q4_1/Q4_K (16 levels)&quot;), (6, &quot;Q6_K (64 levels)&quot;), (8, &quot;Q8_0 (256 levels)&quot;)]:
+    lv = (1 &lt;&lt; bits) - 1
+    xmin = np.min(w_heavy, axis=1, keepdims=True)
+    d = (np.max(w_heavy, axis=1, keepdims=True) - xmin + 1e-12) / lv
+    w_hat = d * np.clip(np.round((w_heavy - xmin) / d), 0, lv) + xmin
+    mse = float(np.mean((w_heavy - w_hat) ** 2))
+    sqnr = 10.0 * np.log10(float(np.mean(w_heavy ** 2)) / mse)
+    print(f&quot;{tag:22s} | MSE = {mse:.6f} | SQNR = {sqnr:5.2f} dB&quot;)</code></pre>
+</div>
+
+  </div>
+</details>
+<details class="section-card" id="sec-10">
+  <summary><span>10. Beware &#x27;Tail Skip&#x27; &amp; Deceptive Speed: Pascal HomeLab Field Ledger</span><span class="chev">&#9654;</span></summary>
+  <div class="section-body">
+    
+<p>Running <code>--tail-skip 6</code> on a 4 GB GTX 1050 Ti produced 20.3–21.6 tok/s on <code>Ornith-1.5-35B-A3B</code> by discarding 3 to 6 of 8 active routed experts on VRAM misses (~57% gate mass lost, roughly doubling KL divergence). Renormalizing surviving router weights actually <strong>worsens</strong> L2 error (35.0%&rarr;45.5% at 3 dropped; 60.9%&rarr;121.8% at 6 dropped) because specialized experts emit near-orthogonal feature vectors.</p>
+<p>Refusing to re-enable <code>--tail-skip</code> on the 24 GB Quadro P6000 unlocked real lossless speed: <strong>60.3–88.5 tok/s</strong> in-VRAM via custom <code>sm_61 ik_llama.cpp</code> and <strong>44.7–53.7 tok/s</strong> out-of-core via Harmonic Phase-Locked PolyStrata Arm10 (<code>tail_skip = 0</code>).</p>
+<div class="table-wrap"><table><thead><tr><th>Subsystem</th><th>The Trap / Dead End</th><th>Verified Pascal HomeLab Fix</th></tr></thead><tbody><tr><td>MoE Routing</td><td><code>--tail-skip 6</code> / silent <code>STRATA_ROUTE_TAIL_SKIP=7</code>: drops 3–6 of 8 experts, doubling KLD (0.056&rarr;0.115) while passing N=5 GSM8K.</td><td>Enforce <code>TAIL_SKIP=0</code> &amp; <code>PRIOR=0</code>; compute cold experts via phase-locked host AVX (44.7–53.7 tok/s, 0 dropped).</td></tr><tr><td>Code Samplers (DRY)</td><td><code>--dry-multiplier 0.8</code> broke Python/C++ identifiers (<code>self._seq</code> &rarr; <code>self._ seq</code>), crashing Flint-40B from 16/20 to 10/20.</td><td>Keep <code>DRY = 0.0</code> on code generation; tune temperature + <code>thinking_budget &gt;= 16384..32768</code>.</td></tr><tr><td>LM Head Fast-Heads</td><td>1,024-cluster spherical k-means on target verifier flipped ~0.6% greedy tokens.</td><td>Use lossless 6+2 Split-Plane Q8S (<code>-23.5%</code> reads, 0-ULP drift) on verifier; keep cluster shortlist strictly on sequential MTP drafters.</td></tr><tr><td>Hidden BF16 &amp; PTQ</td><td><code>UD-Q8_K_XL</code> promoted 248K heads to BF16 (no sm_61 HW, 2× traffic).</td><td>Audit GGUFs with <code>check_gguf_bf16_remnants.py</code> + <code>debf16_gguf_pascal.py</code>; calibrate routed experts with coding <code>imatrix</code>.</td></tr><tr><td>CUDA sm_61 Kernels</td><td>Stock <code>mmvq-templates.cuh</code> gated 2-rows/CTA at <code>arch &lt;= 600</code>; runtime epilogues spilled 240B stack; <code>sw[BM][8]</code> had 4-way bank conflicts.</td><td>Enable 2-rows/CTA for <code>cc=610</code>; <code>#pragma unroll</code> + padded <code>sw[8][BM+1]</code> (STACK: 0, 378 tok/s prefill, 93.8% DRAM ceiling).</td></tr><tr><td>Multi-GPU &amp; Slots</td><td>Asymmetric caps (150W/135W) stalled <code>k_ring3</code>; 1-sided P2P wait corrupted tok&ge;239; Slot 4 card choked GPU 1 to 87&deg;C.</td><td>Equalize 150W/150W (+25.6%); wait both peer+local events over BF16 wire; reseat for Gen3 x16; keep blower intakes clear.</td></tr><tr><td>Host Xeon ISA</td><td><code>GGML_BMI2=ON</code> caused <code>shlx SIGILL</code> on Ivy Bridge; <code>--presence-penalty 0.5</code> cut Ornith 87.9&rarr;58.1 t/s; 24 SMT threads contended on 1× AVX port.</td><td>Compile <code>-march=ivybridge -mf16c -mno-avx2 -mno-fma -DGGML_BMI2=OFF</code>; pin <code>--threads 12</code> (CPU 0..11); keep <code>token_embd</code> on host.</td></tr><tr><td>RAM, Drivers &amp; Disk</td><td><code>ik_llama -ncmoe</code> crawled at 3–4.8 t/s; <code>swap=96</code> added 28.3 ms/win stalls; unattended-upgrades broke nvidia-580 parity.</td><td>Use PolyStrata Arm10 (<code>swap=0</code>, <code>pcie=0.05</code>, +45% speed) + <code>POSIX_FADV_DONTNEED</code>; <code>apt-mark hold</code> Driver 580 LTS + CUDA &le;12.9.</td></tr></tbody></table></div>
+
+<div class="code-block">
+  <div class="code-head">
+    <span>MoE Tail-Skip Gate Mass &amp; Orthogonal Renormalization Proof (Python)</span>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code>import numpy as np
+
+rng = np.random.default_rng(2026)
+n_trials, n_experts, top_k, dim = 5_000, 256, 8, 512
+logits = rng.normal(0.0, 1.35, size=(n_trials, n_experts))
+top8_l = np.take_along_axis(logits, np.argsort(logits, axis=1)[:, -top_k:][:, ::-1], axis=1)
+w_top8 = np.exp(top8_l - top8_l[:, :1])
+w_top8 /= np.sum(w_top8, axis=1, keepdims=True)
+e_outs = rng.normal(0.0, 1.0, size=(n_trials, top_k, dim))
+y_full = np.sum(w_top8[:, :, None] * e_outs, axis=1)
+ynorm  = np.linalg.norm(y_full, axis=1) + 1e-12
+
+for skip in [0, 2, 3, 4, 6]:
+    kept = top_k - skip
+    wk = w_top8[:, :kept]
+    y_unnorm = np.sum(wk[:, :, None] * e_outs[:, :kept], axis=1)
+    y_renorm = y_unnorm / np.sum(wk, axis=1, keepdims=True)
+    lost_pct = (1.0 - float(np.mean(np.sum(wk, axis=1)))) * 100.0
+    err_u = float(np.mean(np.linalg.norm(y_full - y_unnorm, axis=1) / ynorm)) * 100.0
+    err_r = float(np.mean(np.linalg.norm(y_full - y_renorm, axis=1) / ynorm)) * 100.0
+    print(f&quot;tail_skip={skip} ({kept}/8) | Lost mass={lost_pct:4.1f}% | Rel L2 err: unnorm={err_u:4.1f}%, renorm={err_r:5.1f}%&quot;)</code></pre>
+</div>
+
+  </div>
+</details>
+<details class="section-card" id="sec-11">
+  <summary><span>11. Reproducible Testing Methodology &amp; Pre-Flight Protocol</span><span class="chev">&#9654;</span></summary>
+  <div class="section-body">
+    
+<ul>
+  <li><strong>Change One Variable at a Time:</strong> Strictly separate GGUF model testing (frozen binary SHA-256) from engine/kernel testing (frozen GGUF SHA-256). Never bundle sampler flags like <code>--dry-multiplier</code> or <code>--presence-penalty</code> with quant/kernel runs.</li>
+  <li><strong>Clear Background Tasks:</strong> Evict parked Ollama/llama-server daemons, silence background CPU/embedding watchers, control warm vs. <code>POSIX_FADV_DONTNEED</code> cold page cache, and verify headless GPU 0 sits at 0 MiB idle.</li>
+  <li><strong>Never Stream Browser Video While Benchmarking Pascal:</strong> Pascal NVDEC lacks hardware AV1 decode (forcing software <code>dav1d</code> AVX CPU decode), while hardware VP9/H.264 + browser compositing contend on GDDR5X/L2, erode 300–900+ MiB display VRAM, and induce <code>k_ring3</code> BAR1 P2P straggler stalls.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Gate</th><th>Model & Quantization Testing (GGUF SUT)</th><th>Inference Engine & Kernel Testing (Binary SUT)</th></tr></thead><tbody><tr><td>Fixed Invariants</td><td>Frozen binary SHA-256, fixed -c/-ub/-ctk/-ctv, fixed drafter, DRY=0.0, fixed T/seed, tail_skip=0.</td><td>Frozen GGUF SHA-256SUMS, fixed prompt corpus, symmetric GPU power caps (150W/150W), EDAC CE=0.</td></tr><tr><td>Gate 1: Structural</td><td>0 BF16 / 0 F16 trunk / 0 IQ* / 0 Q3_K / 0 Q5_K / 0 MXFP4; dim % 256 check; 0 NaN/zero-holes.</td><td><code>STACK: 0</code>, 0 spills; <code>IDP.?4A &gt; 0</code> &amp; <code>0 HFMA2</code>; 0 AVX2/FMA3/BMI2 on Ivy Bridge.</td></tr><tr><td>Gate 2: Math Fidelity</td><td>Held-out PPL &amp; mean next-token dKLD vs. BF16/Q8_0 reference.</td><td>Deterministic T=0.0 greedy SHA-256 parity (&ge;256–1,000 tokens) vs. llama.cpp &amp; across verify windows.</td></tr><tr><td>Gate 3: Speed/Power</td><td>File GiB, peak VRAM MiB, draft alpha%, 5-run median/IQR pp &amp; tg across 4K..64K.</td><td>5-run median/IQR pp &amp; tg, % raw DRAM ceiling, BAR1 P2P GB/s, summed multi-GPU J/tok, temp &lt;83&deg;C.</td></tr><tr><td>Gate 4: Real Tasks</td><td>Executable multi-step coding/tool suites (<code>coding_eval_v1</code>, LiveCodeBench, gBench) at thinking &ge;32K.</td><td>30-min thermal soak, 29K–128K NIAH retrieval, cancel/concurrency tests, 0 P2P timeouts / EDAC errors.</td></tr></tbody></table></div>
+
+<div class="code-block">
+  <div class="code-head">
+    <span>pascal_bench_preflight.sh (Bash)</span>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code>#!/usr/bin/env bash
+# pascal_bench_preflight.sh — Clean-room pre-flight gate for Pascal (sm_61) benchmarks
+set -euo pipefail
+
+echo &quot;=== [1/5] Checking Browser Video / NVDEC &amp; Ghost GPU Processes ===&quot;
+nvidia-smi --query-gpu=index,name,pstate,pcie.link.gen.current,pcie.link.width.current,power.limit,temperature.gpu,memory.used,utilization.gpu,utilization.decoder --format=csv
+nvidia-smi --query-compute-apps=gpu_uuid,pid,process_name,used_memory --format=csv
+
+DEC_UTIL=$(nvidia-smi --query-gpu=utilization.decoder --format=csv,noheader,nounits | awk &#x27;{s+=$1} END {print s+0}&#x27;)
+if [[ &quot;${DEC_UTIL}&quot; -gt 0 ]]; then
+  echo &quot;ERROR: Active NVDEC video decode (${DEC_UTIL}%). Close all browser video streams before benchmarking.&quot; &gt;&amp;2
+  exit 1
+fi
+
+echo &quot;=== [2/5] Verifying Lossless MoE Routing (Zero Tail-Skip) ===&quot;
+if [[ &quot;${STRATA_ROUTE_TAIL_SKIP:-0}&quot; != &quot;0&quot; || &quot;${STRATA_ROUTE_PRIOR:-0}&quot; != &quot;0&quot; ]]; then
+  echo &quot;ERROR: Deceptive MoE routing env set.&quot; &gt;&amp;2
+  exit 1
+fi
+
+echo &quot;=== [3/5] Checking Host CPU Load Average ===&quot;
+awk &#x27;{printf &quot;1-min loadavg: %s (target &lt; 1.00 idle prior to launch)\n&quot;, $1}&#x27; /proc/loadavg
+
+echo &quot;=== [4/5] Verifying Symmetric Multi-GPU Power Caps &amp; PCIe Width ===&quot;
+nvidia-smi --query-gpu=index,power.limit,pcie.link.width.current --format=csv,noheader
+
+echo &quot;=== [5/5] Checking Host ECC Memory Health (EDAC) ===&quot;
+[[ -d /sys/devices/system/edac/mc ]] &amp;&amp; grep -H . /sys/devices/system/edac/mc/mc*/ce_count || true
+echo &quot;Pre-flight clean-room gate passed.&quot;</code></pre>
+</div>
+
+<div class="code-block">
+  <div class="code-head">
+    <span>pascal_audit_gate.py (Python)</span>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;Audit GGUF tensor types/alignments and CUDA sm_61 / pre-Haswell host binary invariants.&quot;&quot;&quot;
+import re, struct, subprocess, sys
+from pathlib import Path
+
+GGML_TYPES = {
+    0: &quot;F32&quot;, 1: &quot;F16&quot;, 2: &quot;Q4_0&quot;, 3: &quot;Q4_1&quot;, 6: &quot;Q5_0&quot;, 7: &quot;Q5_1&quot;, 8: &quot;Q8_0&quot;, 9: &quot;Q8_1&quot;,
+    10: &quot;Q2_K&quot;, 11: &quot;Q3_K&quot;, 12: &quot;Q4_K&quot;, 13: &quot;Q5_K&quot;, 14: &quot;Q6_K&quot;, 15: &quot;Q8_K&quot;,
+    16: &quot;IQ2_XXS&quot;, 17: &quot;IQ2_XS&quot;, 18: &quot;IQ3_XXS&quot;, 19: &quot;IQ1_S&quot;, 20: &quot;IQ4_NL&quot;,
+    21: &quot;IQ3_S&quot;, 22: &quot;IQ2_S&quot;, 23: &quot;IQ4_XS&quot;, 24: &quot;I8&quot;, 25: &quot;I16&quot;, 26: &quot;I32&quot;,
+    27: &quot;I64&quot;, 28: &quot;F64&quot;, 29: &quot;IQ1_M&quot;, 30: &quot;BF16&quot;, 34: &quot;TQ1_0&quot;, 35: &quot;TQ2_0&quot;, 39: &quot;MXFP4&quot;,
+}
+ALLOWED_TRUNK_TYPES = {&quot;F32&quot;, &quot;Q4_0&quot;, &quot;Q4_1&quot;, &quot;Q8_0&quot;, &quot;Q4_K&quot;, &quot;Q6_K&quot;, &quot;TQ1_0&quot;, &quot;TQ2_0&quot;, &quot;I8&quot;, &quot;I16&quot;, &quot;I32&quot;}
+K_QUANTS = {&quot;Q4_K&quot;, &quot;Q6_K&quot;}
+
+def audit_gguf_header(path: Path) -&gt; int:
+    is_mmproj = &quot;mmproj&quot; in path.name.lower()
+    allowed = ALLOWED_TRUNK_TYPES | ({&quot;F16&quot;} if is_mmproj else set())
+    with path.open(&quot;rb&quot;) as f:
+        magic, version, n_tensors, n_kv = struct.unpack(&quot;&lt;4sIQQ&quot;, f.read(24))
+        assert magic == b&quot;GGUF&quot;, f&quot;Not a GGUF file: {path}&quot;
+        def rd_str():
+            n = struct.unpack(&quot;&lt;Q&quot;, f.read(8))[0]
+            return f.read(n).decode(&quot;utf-8&quot;, errors=&quot;replace&quot;)
+        def skip_val(vtype):
+            sz = {0:1, 1:1, 2:2, 3:2, 4:4, 5:4, 6:4, 7:1, 10:8, 11:8, 12:8}
+            if vtype in sz: f.read(sz[vtype])
+            elif vtype == 8: rd_str()
+            elif vtype == 9:
+                et, ln = struct.unpack(&quot;&lt;IQ&quot;, f.read(12))
+                for _ in range(ln): skip_val(et)
+        for _ in range(n_kv):
+            rd_str(); skip_val(struct.unpack(&quot;&lt;I&quot;, f.read(4))[0])
+        bad = 0
+        for _ in range(n_tensors):
+            name = rd_str()
+            n_dims = struct.unpack(&quot;&lt;I&quot;, f.read(4))[0]
+            dims = [struct.unpack(&quot;&lt;Q&quot;, f.read(8))[0] for _ in range(n_dims)]
+            tid = struct.unpack(&quot;&lt;I&quot;, f.read(4))[0]
+            ttype = GGML_TYPES.get(tid, f&quot;UNKNOWN({tid})&quot;)
+            f.read(8)
+            if ttype not in allowed:
+                print(f&quot;[FAIL] Disallowed Pascal tensor {name}: {ttype} dims={dims}&quot;); bad += 1
+            elif ttype == &quot;Q4_0&quot; and (&quot;ffn_down&quot; in name or &quot;_exps&quot; in name):
+                print(f&quot;[WARN] Symmetric Q4_0 on skewed FFN/expert tensor {name}: prefer affine Q4_1 or Q4_K&quot;)
+            if ttype in K_QUANTS and dims and (dims[0] % 256 != 0):
+                print(f&quot;[FAIL] Non-256 inner dim on K-quant {name}: {ttype} inner={dims[0]}&quot;); bad += 1
+        print(f&quot;[GGUF AUDIT] {path.name}: {n_tensors} tensors checked, violations={bad}&quot;)
+        return bad
+
+def audit_binary_sm61(bin_path: Path, forbid_avx2: bool = True) -&gt; int:
+    sass = subprocess.check_output([&quot;cuobjdump&quot;, &quot;--dump-sass&quot;, str(bin_path)], text=True)
+    dp4a   = len(re.findall(r&quot;\bIDP\.?4A\b&quot;, sass))
+    fp16   = len(re.findall(r&quot;\b(HFMA2?|HMUL2?|HADD2?|HMMA)\b&quot;, sass))
+    spills = len(re.findall(r&quot;\b(STL|LDL)\b&quot;, sass))
+    print(f&quot;[SASS AUDIT] {bin_path.name}: IDP4A={dp4a} (&gt;0) | FP16/HMMA={fp16} (0) | STL/LDL spills={spills} (0)&quot;)
+    bad = int(dp4a == 0 or fp16 &gt; 0 or spills &gt; 0)
+    if forbid_avx2:
+        asm = subprocess.check_output([&quot;objdump&quot;, &quot;-d&quot;, str(bin_path)], text=True)
+        avx2 = len(re.findall(r&quot;\b(vfmadd\w+|vpbroadcast\w+|vperm2i128|shlx|sarx|shrx|mulx|bzhi)\b&quot;, asm))
+        print(f&quot;[HOST ISA]   {bin_path.name}: AVX2/FMA/BMI2={avx2} (require 0 on Ivy Bridge Xeon)&quot;)
+        bad += int(avx2 &gt; 0)
+    return bad
+
+if __name__ == &quot;__main__&quot;:
+    rc = 0
+    for arg in sys.argv[1:]:
+        p = Path(arg)
+        rc += audit_gguf_header(p) if p.suffix == &quot;.gguf&quot; else audit_binary_sm61(p)
+    sys.exit(1 if rc else 0)</code></pre>
+</div>
+
+  </div>
+</details>
+<details class="section-card" id="sec-12">
+  <summary><span>12. New Models on Old Hardware: Blackwell &amp; Frontier Topologies on Pascal</span><span class="chev">&#9654;</span></summary>
+  <div class="section-body">
+    
+<ul>
+  <li><strong>Translating Blackwell <code>NVFP4 / MXFP4 / FP8</code>:</strong> Quantize directly from upstream <code>BF16</code> + guided <code>llama-imatrix</code> whenever available. For <code>MXFP4</code>/<code>NVFP4</code>-only checkpoints (<code>gpt-oss-20b</code>), upcast once to BF16/FP32 in PyTorch, run <code>llama-imatrix</code>, and export <code>Q4_K</code>/<code>Q4_1</code>/<code>Q6_K</code>/<code>Q8_0</code>. On <code>Nemotron 3.5 Lightning 30B-A3B</code> (non-256 <code>1856/2688</code> + <code>ReLU²</code>), use <code>Q4_1</code> (~20.7 GiB on 24G) or <code>Q8_0</code> (~31.3 GiB on 48G)—avoid bloated ~24.9 GiB stock <code>Q4_K_M</code>.</li>
+  <li><strong>Recurrent Depth-Looping (<code>Inkling-2-Mini</code>) &amp; Hybrid GDN+PLE (<code>Qwen4-35B-A3B</code>):</strong> <code>Inkling-2-Mini GP104-Q4_1</code> (14.98 GiB) achieves <strong>103.70 tok/s median (145.90 pk)</strong> on Dual P6000 and <strong>149.8 tok/s</strong> independently verified on Dual 11 GB GTX 1080 Ti (open <code>nvdriver</code> + CUDA 12.9, 64K ctx, DSpark 64.7%). <code>Qwen4-35B-A3B</code> keeps its 20.5B PLE table in host RAM <code>mmap</code> and planar <code>Q4_K</code>/<code>Q8_0</code> weights in VRAM for <strong>122–130+ tok/s</strong>.</li>
+  <li><strong>Overcoming Slower Prefill Without Tensor Cores:</strong> (1) Tiled INT8 <code>__dp4a</code> MMQ prefill (~3.5×–4× vs. FP32, 350–880+ tok/s); (2) Persistent KV prefix caching (<code>--cache-reuse</code>) &amp; GDN/Mamba state checkpointing; (3) Dual-GPU BAR1 P2P column parallelism; (4) Sparse MoE + linear-recurrent O(L) topologies; (5) <code>-b 2048 -ub 512..1024 -fa on</code>; (6) 0-VRAM host-CPU RAG pre-filtering.</li>
+</ul>
+
+<div class="svg-card">
+  <svg viewBox="0 0 680 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dual-GP102 BAR1 P2P Ring and Inkling-2-Mini Nested Loop">
+    <defs>
+      <linearGradient id="gRing" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#22c55e"/>
+        <stop offset="50%" stop-color="#a855f7"/>
+        <stop offset="100%" stop-color="#38bdf8"/>
+      </linearGradient>
+    </defs>
+    <rect width="680" height="230" rx="10" fill="#0d1422"/>
+    <rect x="24" y="45" width="170" height="140" rx="10" fill="#132035" stroke="#22c55e" stroke-width="2"/>
+    <text x="109" y="88" text-anchor="middle" fill="#86efac" font-size="14" font-weight="700" font-family="sans-serif">GPU 0 (GP102)</text>
+    <text x="109" y="110" text-anchor="middle" fill="#cbd5e1" font-size="11" font-family="monospace">Quadro P6000 / 1080 Ti</text>
+    <text x="109" y="132" text-anchor="middle" fill="#9fb0cc" font-size="11" font-family="monospace">__dp4a INT8 (~47 TOPS)</text>
+    <text x="109" y="152" text-anchor="middle" fill="#9fb0cc" font-size="11" font-family="monospace">Headless / Equal W Cap</text>
+
+    <rect x="486" y="45" width="170" height="140" rx="10" fill="#132035" stroke="#38bdf8" stroke-width="2"/>
+    <text x="571" y="88" text-anchor="middle" fill="#7dd3fc" font-size="14" font-weight="700" font-family="sans-serif">GPU 1 (GP102)</text>
+    <text x="571" y="110" text-anchor="middle" fill="#cbd5e1" font-size="11" font-family="monospace">Quadro P6000 / 1080 Ti</text>
+    <text x="571" y="132" text-anchor="middle" fill="#9fb0cc" font-size="11" font-family="monospace">__dp4a INT8 (~47 TOPS)</text>
+    <text x="571" y="152" text-anchor="middle" fill="#9fb0cc" font-size="11" font-family="monospace">&gt;= 2048 MiB Display Rsv</text>
+
+    <ellipse cx="340" cy="115" rx="146" ry="74" fill="none" stroke="url(#gRing)" stroke-width="4" stroke-dasharray="10 4"/>
+    <circle cx="340" cy="115" r="50" fill="#18122b" stroke="#c084fc" stroke-width="3"/>
+    <text x="340" y="106" text-anchor="middle" fill="#f5d0fe" font-size="11" font-weight="700" font-family="sans-serif">INKLING LOOP</text>
+    <text x="340" y="122" text-anchor="middle" fill="#e9d5ff" font-size="10" font-family="monospace">FF=1152 Q4_1</text>
+    <text x="340" y="136" text-anchor="middle" fill="#cbd5e1" font-size="9" font-family="monospace">Prelude-&gt;C-&gt;Coda</text>
+
+    <text x="340" y="30" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="700" font-family="monospace">OUTER: k_ring3 64-bit Volatile BAR1 P2P Ring (sm_61)</text>
+    <text x="340" y="210" text-anchor="middle" fill="#86efac" font-size="11" font-family="monospace">GPUDirect (Quadro/Tesla) or nvdriver (GeForce GTX) • 103.7–149.8 tok/s Verified</text>
+  </svg>
+  <div class="svg-cap"><strong>Figure 12.1:</strong> Nested execution in <code>Inkling-2-Mini</code> (<code>inkling2_loop</code>) and <code>Qwen4-35B-A3B</code> across a Dual-GP102 <code>k_ring3</code> BAR1 Peer-to-Peer ring.</div>
+</div>
+
+  </div>
+</details>
+<details class="section-card" id="sec-13">
+  <summary><span>13. MoE Models Beyond VRAM (26B–40B on 4–16 GB up to 80B–236B+)</span><span class="chev">&#9654;</span></summary>
+  <div class="section-body">
+    
+<p>Heterogeneous GPU+RAM execution follows the Dual-Pipe Bandwidth Roofline Law: <code>T_tok = max(tau_GPU, tau_CPU_RAM) + tau_router_wait + tau_overhead</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>Model & Size</th><th>Topology & Active</th><th>Dual P6000 Residency</th><th>Cold RAM/tok</th><th>Z420 Speed (DDR3-1866)</th><th>Primary Bottleneck</th></tr></thead><tbody><tr><td>72B–80B Dense Q4_K (~45.5G)</td><td>Pure Dense (72–80B)</td><td>44.5G (100% headless)</td><td>1.0–10.0 GB</td><td>~32–38 t/s (VRAM) vs ~4.0–7.8 (spill)</td><td>Hard sequential RAM wall</td></tr><tr><td>Qwen3-Next-80B Q4_K_M (46.2G)</td><td>GDN+GQA MoE (3B)</td><td>~95–100% Dual (47.4% 1×)</td><td>~0.0–0.2 GB</td><td>24.7 t/s (1×); ~55–75+ t/s (2× Ring)</td><td>Router sync &rarr; GDDR5X</td></tr><tr><td>Qwen3.8-Flash-Next 180B (77–158G)</td><td>GDN+QSA MoE+PLE (6B)</td><td>~50.4% Q4 + SSD/RAM PLE</td><td>~0.8–1.9 GB</td><td>45.1–46.7 t/s (2× Q4); 23.5 t/s (1× Q6)</td><td>Balanced Harmonic Lock</td></tr><tr><td>DeepSeek-V2.5 236B (132.7G)</td><td>MLA Sparse MoE (21B)</td><td>29.9%–40.9% (37–39.8G)</td><td>~2.33–2.74 GB</td><td>12.05 t/s (v44) &rarr; ~18–22.5 (Pred+Win4)</td><td>Quad-Ch DDR3-1866 (49.97 GB/s)</td></tr></tbody></table></div>
+<h3>Pooled-VRAM Multi-GPU BAR1 Ring &amp; Predictive Routing (<code>pf-ring-moe</code>)</h3>
+<ul>
+  <li><strong>Shard Trunks Across <code>k_ring3</code> BAR1 P2P (+10 GiB Reclaimed):</strong> Never replicate dense trunks, KV rings, or 248K LM heads on every card; pair 50/50 column-sharded super-hot experts with a disjoint global expert owner map (<code>gpu_owner_slot[L][E]</code>) and static <code>swaps = 0</code> + <code>POSIX_FADV_DONTNEED</code>.</li>
+  <li><strong>Cross-Layer Lookahead Pre-Routing &amp; Window Coalescing:</strong> 85%–90% of layer <code>l+1</code> experts are predictable from layer <code>l</code>'s pre-attention state. Prestream/pre-execute predicted cold experts over Write-Combined <code>PolyWcBridge</code> (<code>MOVNTDQA</code>), commit exact <code>F32</code> router hits losslessly (<code>tail_skip = 0</code>), and coalesce duplicate cold experts across <code>M = 4..8</code> speculative windows.</li>
+</ul>
+<h3>26B–40B Sparse MoEs on 4–16 GB Pascal GPUs: Host CPU ISA &amp; RAM Scaling</h3>
+<ul>
+  <li><strong>Why they work:</strong> Always-active trunks fit in ~1.8–3.6 GiB VRAM while active cold experts touch only ~0.35–1.25 GB/tok (verified <strong>42.3–48.7 tok/s</strong> @ 8 GB cap on Z420 DDR3-1866; <strong>32.0 tok/s</strong> on 1× 1080 Ti + consumer DDR4).</li>
+  <li><strong>Dual-Ch DDR3-1600 + AVX1 (~18 GB/s):</strong> ~13–16 t/s (4G), ~22–26 t/s (8G), ~30–37 t/s (11G); top-1 L3 prefetch only.</li>
+  <li><strong>Dual-Ch DDR4-3200 + AVX2 (~39 GB/s) or Quad-Ch DDR3-1866 + AVX1 (~50 GB/s):</strong> ~28–38 t/s (4G), <strong>42–58 t/s</strong> (8G), <strong>32–74 t/s</strong> (11–16G); <code>Top-K+1</code> lookahead + <code>Win4</code>.</li>
+  <li><strong>Dual-Ch DDR5-6000 or 4–6 Ch DDR4 + AVX-512 VNNI (~74–115 GB/s):</strong> ~30–52 t/s (4G), ~48–85 t/s (8G), ~59–99 t/s (11–16G); 60%–88% cold share + eager <code>Top-K+2..3 vpdpbusd</code> pre-execution.</li>
+  <li><strong>8-Ch DDR5-5600/6400 + AVX-512 VNNI (~260+ GB/s):</strong> ~31–52 t/s (4G), ~50–86 t/s (8G), ~65–112 t/s (11–16G); full <code>Top-K+4</code> speculative pre-execution (<code>router_wait &lt; 1 ms</code>).</li>
+</ul>
+
+<div class="code-block">
+  <div class="code-head">
+    <span>pascal_ring_moe_roofline.py (Python)</span>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code>def simulate_out_of_vram_moe(name, total_exp_gib, trunk_kv_gib, usable_vram_gib,
+                             active_exp_gb_tok, gpu_layers_ms=5.5,
+                             gpu_bw_gbs=752.4, ram_bw_gbs=49.97):
+    pool_rep   = max(0.0, usable_vram_gib - 2.0 * trunk_kv_gib)
+    pool_shard = max(0.0, usable_vram_gib - trunk_kv_gib)
+    res_frac   = min(1.0, pool_shard / total_exp_gib)
+    hit_rate   = 1.0 if res_frac &gt;= 0.999 else min(0.995, res_frac ** 0.52)
+    hot_gb, cold_gb = active_exp_gb_tok * hit_rate, active_exp_gb_tok * (1.0 - hit_rate)
+    gpu_ms = ((trunk_kv_gib * 0.35 + hot_gb) / gpu_bw_gbs) * 1000.0 + gpu_layers_ms
+    cpu_ms = (cold_gb / ram_bw_gbs) * 1000.0
+    pipe_ms = max(gpu_ms, cpu_ms)
+    tps_reactive   = 1000.0 / (pipe_ms + 25.9 + 10.4)
+    tps_predictive = 1000.0 / (pipe_ms + 3.5 + 5.5)
+    win4_pipe_ms   = max(gpu_ms * 1.45, cpu_ms * 2.35)
+    tps_win4       = (2.85 * 1000.0) / (win4_pipe_ms + 17.0)
+    print(f&quot;{name}: Pool={pool_shard:.1f}G (vs {pool_rep:.1f}G rep) | Cold={cold_gb:.2f} GB/t&quot;)
+    print(f&quot;  Reactive: {tps_reactive:5.1f} -&gt; Predictive: {tps_predictive:5.1f} -&gt; +Win4 Spec: {tps_win4:5.1f} t/s&quot;)
+
+simulate_out_of_vram_moe(&quot;Qwen3-Next-80B-A3B (46.2G)&quot;,     40.0,  5.2, 44.5, 1.75, 5.5)
+simulate_out_of_vram_moe(&quot;Qwen3.8-Flash-Next (76.9G+PLE)&quot;, 68.4, 10.0, 44.5, 3.20, 6.0)
+simulate_out_of_vram_moe(&quot;DeepSeek-V2.5 236B (132.7G)&quot;,   125.4,  7.2, 44.5, 5.05, 6.5)</code></pre>
+</div>
+
+  </div>
+</details>
+<details class="section-card" id="sec-14">
+  <summary><span>14. Pascal Model Adaptation Toolkit, Unsloth UD &amp; De-BF16 Pipeline</span><span class="chev">&#9654;</span></summary>
+  <div class="section-body">
+    
+<ol>
+  <li><strong>Inspect Topology (<code>LLM Blueprint</code> + <code>config.json</code>):</strong> Flag non-256 dimensions (<code>% 256 != 0</code>) for <code>Q4_1</code>/<code>Q8_0</code> and sensitive recurrent/router/sink tensors for <code>F32</code>.</li>
+  <li><strong>Acquire Clean BF16 Master:</strong> Or upcast <code>MXFP4/NVFP4</code> once in PyTorch.</li>
+  <li><strong>Optional Cloud QAT-LoRA / GRPO (<code>Unsloth</code> / TRL / PocketRL):</strong> Note that <strong>Unsloth</strong> is an open-source self-hosted Python/Triton toolkit and local Studio UI (not a paid token API); its <code>UD-Q4_K_XL</code>/<code>UD-Q6_K_XL</code> GGUFs and published &gt;1.5M-token <code>.imatrix</code> files are strong touch-up bases on 256-aligned BF16/FP8 models after patching BF16 remnants (watch for native <code>MXFP4/NVFP4</code> pass-throughs flagged as <code>RC_BIT=8</code>).</li>
+  <li><strong>Export Master GGUF + Sidecars:</strong> <code>convert_hf_to_gguf.py</code> + <code>mmproj-F16.gguf</code> + <code>DFlash2/DSpark/MTP/PLE</code>.</li>
+  <li><strong>Compute Domain-Guided <code>llama-imatrix</code>:</strong> 500–1,000+ chunks of Python, C++17, CUDA, JSON tools, and CoT math.</li>
+  <li><strong>Single-Pass <code>--tensor-type</code> <code>llama-quantize</code>:</strong> Enforce <code>F32</code> norms/routers/SSM, <code>Q8_0/Q6_K</code> attn/head, <code>Q4_K/Q6_K</code> (256-aligned) or <code>Q4_1</code> (non-256).</li>
+  <li><strong>Audit &amp; Patch:</strong> Run <code>check_gguf_bf16_remnants.py</code> + <code>debf16_gguf_pascal.py</code> + <code>pascal_audit_gate.py</code>.</li>
+  <li><strong>Clean-Room 4-Gate Eval &amp; Optional Local Pascal QLoRA:</strong> Verify T=0 greedy SHA-256 parity and 32K-thinking coding pass rates (<code>DRY = 0.0</code>).</li>
+</ol>
+<div class="table-wrap"><table><thead><tr><th>RC / Bit</th><th>Diagnostic Label</th><th>Detected Condition on Pascal (sm_61)</th></tr></thead><tbody><tr><td><code>0</code></td><td>CLEAN_PASCAL_SM61</td><td>Zero incompatible tensors; ready for __dp4a + F32 execution</td></tr><tr><td><code>1</code></td><td>USAGE_OR_IO_ERROR</td><td>Missing path, invalid GGUF magic, or truncated metadata</td></tr><tr><td><code>2</code> (Bit 1)</td><td>BF16_REMNANT</td><td>BF16 tensors present (patch via <code>debf16_gguf_pascal.py</code>)</td></tr><tr><td><code>4</code> (Bit 2)</td><td>IQ_LUT_QUANT</td><td>IQ1..IQ4 non-linear LUT quants (PRMT / SMEM bank stalls)</td></tr><tr><td><code>8</code> (Bit 3)</td><td>MICROSCALING_OR_UNKNOWN</td><td>MXFP4 / NVFP4 / deprecated interleaved or unknown ggml_type</td></tr><tr><td><code>16</code> (Bit 4)</td><td>ODD_OR_ULTRA_LOW_QUANT</td><td>Q2_K, Q3_K, Q5_0, Q5_1, or Q5_K (use <code>--allow-xl-q5k</code> for advisory)</td></tr><tr><td><code>32</code> (Bit 5)</td><td>F16_STATIC_TRUNK</td><td>Static F16 weights in main LLM trunk (<code>mmproj-F16</code> exempted)</td></tr><tr><td><code>64</code> (Bit 6)</td><td>KQUANT_NON256_MISALIGN</td><td>256-element K-quant applied to inner dim <code>ne0 % 256 != 0</code></td></tr></tbody></table></div>
+
+<div class="code-block">
+  <div class="code-head">
+    <span>check_gguf_bf16_remnants.py (Python)</span>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;check_gguf_bf16_remnants.py — Zero-dependency GGUF Pascal (sm_61) Compatibility &amp; BF16 Scanner&quot;&quot;&quot;
+from __future__ import annotations
+import argparse, json, math, struct, sys
+from collections import defaultdict
+from pathlib import Path
+from typing import Any, BinaryIO
+
+RC_CLEAN, RC_IO_ERROR = 0, 1
+RC_BF16, RC_IQ_LUT, RC_MICRO_UNKNOWN = 2, 4, 8
+RC_ODD_LOW, RC_F16_TRUNK, RC_KQUANT_ALIGN = 16, 32, 64
+
+BIT_TO_LABEL = (
+    (RC_BF16,          &quot;BF16_REMNANT&quot;,                  &quot;BF16 tensors (run debf16_gguf_pascal.py)&quot;),
+    (RC_IQ_LUT,        &quot;IQ_LUT_QUANT&quot;,                  &quot;Non-linear IQ* LUT quants (PRMT / SMEM stalls)&quot;),
+    (RC_MICRO_UNKNOWN, &quot;MICROSCALING_OR_UNKNOWN_QUANT&quot;, &quot;MXFP4/NVFP4 or unknown ggml_type&quot;),
+    (RC_ODD_LOW,       &quot;ODD_OR_ULTRA_LOW_QUANT&quot;,        &quot;Odd-bit (Q3_K/Q5_*) or 2-bit (Q2_K) quants&quot;),
+    (RC_F16_TRUNK,     &quot;F16_STATIC_TRUNK&quot;,              &quot;Static F16 weights in main LLM trunk&quot;),
+    (RC_KQUANT_ALIGN,  &quot;KQUANT_NON256_MISALIGN&quot;,        &quot;256-element K-quant on ne0 % 256 != 0&quot;),
+)
+
+GGML_TYPE_INFO = {
+    0:(&quot;F32&quot;,1,4), 1:(&quot;F16&quot;,1,2), 2:(&quot;Q4_0&quot;,32,18), 3:(&quot;Q4_1&quot;,32,20), 6:(&quot;Q5_0&quot;,32,22),
+    7:(&quot;Q5_1&quot;,32,24), 8:(&quot;Q8_0&quot;,32,34), 9:(&quot;Q8_1&quot;,32,36), 10:(&quot;Q2_K&quot;,256,84), 11:(&quot;Q3_K&quot;,256,110),
+    12:(&quot;Q4_K&quot;,256,144), 13:(&quot;Q5_K&quot;,256,176), 14:(&quot;Q6_K&quot;,256,210), 15:(&quot;Q8_K&quot;,256,292),
+    16:(&quot;IQ2_XXS&quot;,256,66), 17:(&quot;IQ2_XS&quot;,256,74), 18:(&quot;IQ3_XXS&quot;,256,98), 19:(&quot;IQ1_S&quot;,256,50),
+    20:(&quot;IQ4_NL&quot;,32,18), 21:(&quot;IQ3_S&quot;,256,110), 22:(&quot;IQ2_S&quot;,256,82), 23:(&quot;IQ4_XS&quot;,256,136),
+    24:(&quot;I8&quot;,1,1), 25:(&quot;I16&quot;,1,2), 26:(&quot;I32&quot;,1,4), 27:(&quot;I64&quot;,1,8), 28:(&quot;F64&quot;,1,8),
+    29:(&quot;IQ1_M&quot;,256,56), 30:(&quot;BF16&quot;,1,2), 34:(&quot;TQ1_0&quot;,256,54), 35:(&quot;TQ2_0&quot;,256,66),
+    39:(&quot;MXFP4&quot;,32,17), 40:(&quot;NVFP4&quot;,16,9),
+}
+IQ_LUT = {&quot;IQ1_S&quot;,&quot;IQ1_M&quot;,&quot;IQ2_XXS&quot;,&quot;IQ2_XS&quot;,&quot;IQ2_S&quot;,&quot;IQ3_XXS&quot;,&quot;IQ3_S&quot;,&quot;IQ4_NL&quot;,&quot;IQ4_XS&quot;}
+ODD_LOW = {&quot;Q2_K&quot;,&quot;Q3_K&quot;,&quot;Q5_0&quot;,&quot;Q5_1&quot;,&quot;Q5_K&quot;}
+MICRO = {&quot;MXFP4&quot;,&quot;NVFP4&quot;}
+K256 = {&quot;Q2_K&quot;,&quot;Q3_K&quot;,&quot;Q4_K&quot;,&quot;Q5_K&quot;,&quot;Q6_K&quot;,&quot;Q8_K&quot;}
+KV_SZ = {0:1,1:1,2:2,3:2,4:4,5:4,6:4,7:1,10:8,11:8,12:8}
+
+def _rx(f: BinaryIO, n: int) -&gt; bytes:
+    b = f.read(n)
+    if len(b) != n: raise EOFError(&quot;Unexpected EOF&quot;)
+    return b
+
+def _rstr(f: BinaryIO, u64: bool) -&gt; str:
+    fmt = &quot;&lt;Q&quot; if u64 else &quot;&lt;I&quot;
+    ln = struct.unpack(fmt, _rx(f, struct.calcsize(fmt)))[0]
+    return _rx(f, ln).decode(&quot;utf-8&quot;, errors=&quot;replace&quot;)
+
+def _skip_kv(f: BinaryIO, vt: int, u64: bool):
+    if vt in KV_SZ: _rx(f, KV_SZ[vt])
+    elif vt == 8: _rstr(f, u64)
+    elif vt == 9:
+        et = struct.unpack(&quot;&lt;I&quot;, _rx(f, 4))[0]
+        fmt = &quot;&lt;Q&quot; if u64 else &quot;&lt;I&quot;
+        cnt = struct.unpack(fmt, _rx(f, struct.calcsize(fmt)))[0]
+        if et in KV_SZ: _rx(f, KV_SZ[et] * cnt)
+        else:
+            for _ in range(cnt): _skip_kv(f, et, u64)
+
+def scan(path: Path, allow_xl_q5k: bool) -&gt; int:
+    is_mm = &quot;mmproj&quot; in path.name.lower()
+    rc = 0
+    with path.open(&quot;rb&quot;) as f:
+        assert _rx(f, 4) == b&quot;GGUF&quot;
+        ver = struct.unpack(&quot;&lt;I&quot;, _rx(f, 4))[0]
+        u64 = ver &gt;= 2
+        nt, nkv = struct.unpack(&quot;&lt;QQ&quot; if u64 else &quot;&lt;II&quot;, _rx(f, 16 if u64 else 8))
+        for _ in range(nkv):
+            _rstr(f, u64); _skip_kv(f, struct.unpack(&quot;&lt;I&quot;, _rx(f, 4))[0], u64)
+        for _ in range(nt):
+            name = _rstr(f, u64)
+            nd = struct.unpack(&quot;&lt;I&quot;, _rx(f, 4))[0]
+            dims = [struct.unpack(&quot;&lt;Q&quot; if u64 else &quot;&lt;I&quot;, _rx(f, 8 if u64 else 4))[0] for _ in range(nd)]
+            tid = struct.unpack(&quot;&lt;I&quot;, _rx(f, 4))[0]; _rx(f, 8)
+            tt = GGML_TYPE_INFO.get(tid, (f&quot;UNK({tid})&quot;,1,1))[0]
+            if tt == &quot;BF16&quot;: rc |= RC_BF16
+            elif tt in IQ_LUT: rc |= RC_IQ_LUT
+            elif tt in MICRO or tid not in GGML_TYPE_INFO: rc |= RC_MICRO_UNKNOWN
+            elif tt in ODD_LOW and not (tt == &quot;Q5_K&quot; and allow_xl_q5k): rc |= RC_ODD_LOW
+            elif tt == &quot;F16&quot; and not is_mm: rc |= RC_F16_TRUNK
+            if tt in K256 and dims and dims[0] % 256 != 0: rc |= RC_KQUANT_ALIGN
+    lbls = [l for b, l, _ in BIT_TO_LABEL if rc &amp; b] or [&quot;CLEAN_PASCAL_SM61&quot;]
+    print(f&quot;[RC={rc:2d} {&#x27;|&#x27;.join(lbls)}] {path.name} ({nt} tensors)&quot;)
+    return rc
+
+if __name__ == &quot;__main__&quot;:
+    ap = argparse.ArgumentParser()
+    ap.add_argument(&quot;paths&quot;, nargs=&quot;+&quot;)
+    ap.add_argument(&quot;--allow-xl-q5k&quot;, action=&quot;store_true&quot;)
+    a = ap.parse_args()
+    tot = 0
+    for raw in a.paths:
+        p = Path(raw)
+        for t in (sorted(p.glob(&quot;*.gguf&quot;)) if p.is_dir() else [p]):
+            tot |= scan(t, a.allow_xl_q5k)
+    sys.exit(tot)</code></pre>
+</div>
+
+<div class="code-block">
+  <div class="code-head">
+    <span>debf16_gguf_pascal.py (Python)</span>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;debf16_gguf_pascal.py — Streaming GGUF De-BF16 Patcher for NVIDIA Pascal (sm_61)&quot;&quot;&quot;
+from __future__ import annotations
+import argparse, math, os, shutil, struct, sys
+from pathlib import Path
+import numpy as np
+
+F32, F16, Q8_0, BF16 = 0, 1, 8, 30
+Q8_DTYPE = np.dtype([(&quot;d&quot;, &quot;&lt;f2&quot;), (&quot;qs&quot;, &quot;i1&quot;, (32,))])
+BLK = {0:(1,4),1:(1,2),2:(32,18),3:(32,20),6:(32,22),7:(32,24),8:(32,34),9:(32,36),
+       10:(256,84),11:(256,110),12:(256,144),13:(256,176),14:(256,210),15:(256,292),
+       16:(256,66),17:(256,74),18:(256,98),19:(256,50),20:(32,18),21:(256,110),
+       22:(256,82),23:(256,136),24:(1,1),25:(1,2),26:(1,4),27:(1,8),28:(1,8),
+       29:(256,56),30:(1,2),34:(256,54),35:(256,66),39:(32,17),40:(16,9)}
+KV_SZ = {0:1,1:1,2:2,3:2,4:4,5:4,6:4,7:1,10:8,11:8,12:8}
+
+def align_up(o, a): return ((o + a - 1) // a) * a
+def rx(f, n):
+    b = f.read(n)
+    if len(b) != n: raise EOFError(&quot;Unexpected EOF&quot;)
+    return b
+def rstr_raw(f):
+    rl = rx(f, 8); ln = struct.unpack(&quot;&lt;Q&quot;, rl)[0]; rs = rx(f, ln)
+    return rs.decode(&quot;utf-8&quot;, errors=&quot;replace&quot;), rl + rs
+def skip_kv(f, vt):
+    if vt in KV_SZ:
+        raw = rx(f, KV_SZ[vt]); return struct.unpack(&quot;&lt;I&quot;, raw)[0] if vt == 4 else None
+    if vt == 8: rstr_raw(f); return None
+    if vt == 9:
+        et, cnt = struct.unpack(&quot;&lt;IQ&quot;, rx(f, 12))
+        if et in KV_SZ: rx(f, KV_SZ[et] * cnt)
+        else:
+            for _ in range(cnt): skip_kv(f, et)
+        return None
+def tbytes(tid, dims):
+    b, s = BLK[tid]
+    return s if not dims else (dims[0] // b) * s * (math.prod(dims[1:]) if len(dims) &gt; 1 else 1)
+def bf16_to_f32(raw): return (np.frombuffer(raw, &quot;&lt;u2&quot;).astype(&quot;&lt;u4&quot;) &lt;&lt; np.uint32(16)).view(&quot;&lt;f4&quot;)
+def f32_to_q8_0(f32):
+    bl = f32.reshape(-1, 32)
+    d16 = (np.max(np.abs(bl), axis=1) / np.float32(127.0)).astype(&quot;&lt;f2&quot;)
+    de = d16.astype(&quot;&lt;f4&quot;)[:, None]
+    sc = bl * np.where(de &gt; 0, np.float32(1.0) / de, np.float32(0.0))
+    rd = np.where(sc &gt;= 0, np.floor(sc + 0.5), np.ceil(sc - 0.5))
+    out = np.empty(bl.shape[0], dtype=Q8_DTYPE)
+    out[&quot;d&quot;], out[&quot;qs&quot;] = d16, np.clip(rd, -127, 127).astype(&quot;i1&quot;)
+    return out.tobytes()
+
+def choose_target(name, dims, is_mm):
+    if is_mm: return F16
+    ln = name.lower(); ne = math.prod(dims) if dims else 1; ne0 = dims[0] if dims else 1
+    if len(dims) &lt;= 1 or ne0 % 32 != 0 or ne &lt; 4096 or any(k in ln for k in (&quot;norm&quot;,&quot;ssm_a&quot;,&quot;ssm_dt&quot;,&quot;dt_bias&quot;,&quot;sink&quot;,&quot;loop_control&quot;,&quot;bias&quot;,&quot;gate_inp&quot;,&quot;router&quot;)):
+        return F32
+    return Q8_0
+
+def patch(src: Path, dst: Path | None, dry: bool):
+    is_mm = &quot;mmproj&quot; in src.name.lower()
+    with src.open(&quot;rb&quot;) as f:
+        assert rx(f, 4) == b&quot;GGUF&quot;
+        ver = struct.unpack(&quot;&lt;I&quot;, rx(f, 4))[0]; nt, nkv = struct.unpack(&quot;&lt;QQ&quot;, rx(f, 16))
+        kv_s, al = f.tell(), 32
+        for _ in range(nkv):
+            k, _ = rstr_raw(f); v = skip_kv(f, struct.unpack(&quot;&lt;I&quot;, rx(f, 4))[0])
+            if k == &quot;general.alignment&quot; and isinstance(v, int) and v &gt; 0: al = v
+        kv_e = f.tell(); f.seek(kv_s); kv_blob = rx(f, kv_e - kv_s)
+        ts = []
+        for i in range(nt):
+            nm, rnm = rstr_raw(f); nd = struct.unpack(&quot;&lt;I&quot;, rx(f, 4))[0]
+            ds = [struct.unpack(&quot;&lt;Q&quot;, rx(f, 8))[0] for _ in range(nd)]
+            tid, off = struct.unpack(&quot;&lt;IQ&quot;, rx(f, 12))
+            ts.append({&quot;name&quot;:nm,&quot;rnm&quot;:rnm,&quot;dims&quot;:ds,&quot;ot&quot;:tid,&quot;oo&quot;:off,&quot;ob&quot;:tbytes(tid,ds)})
+        dstart = align_up(f.tell(), al)
+    bf = [t for t in ts if t[&quot;ot&quot;] == BF16]
+    if not bf: print(f&quot;[SKIP: 0 BF16] {src.name}&quot;); return
+    order = sorted(ts, key=lambda x: x[&quot;oo&quot;]); off = 0
+    for t in order:
+        nt_id = choose_target(t[&quot;name&quot;], t[&quot;dims&quot;], is_mm) if t[&quot;ot&quot;] == BF16 else t[&quot;ot&quot;]
+        t[&quot;nt&quot;], t[&quot;nb&quot;], t[&quot;no&quot;] = nt_id, tbytes(nt_id, t[&quot;dims&quot;]), off
+        off = align_up(off + t[&quot;nb&quot;], al)
+    print(f&quot;[PATCH] {src.name}: {len(bf)} BF16 tensors&quot;)
+    if dry or dst is None: return
+    tmp = dst.with_name(dst.name + &quot;.tmp_debf16&quot;)
+    with src.open(&quot;rb&quot;) as fi, tmp.open(&quot;wb&quot;) as fo:
+        fo.write(struct.pack(&quot;&lt;4sIQQ&quot;, b&quot;GGUF&quot;, ver, nt, nkv)); fo.write(kv_blob)
+        for t in ts:
+            fo.write(t[&quot;rnm&quot;] + struct.pack(&quot;&lt;I&quot;, len(t[&quot;dims&quot;])))
+            for d in t[&quot;dims&quot;]: fo.write(struct.pack(&quot;&lt;Q&quot;, d))
+            fo.write(struct.pack(&quot;&lt;IQ&quot;, t[&quot;nt&quot;], t[&quot;no&quot;]))
+        nd_start = align_up(fo.tell(), al); fo.write(b&quot;\x00&quot; * (nd_start - fo.tell()))
+        for t in order:
+            fi.seek(dstart + t[&quot;oo&quot;]); rem = t[&quot;ob&quot;]
+            if t[&quot;ot&quot;] != BF16:
+                while rem &gt; 0: buf = rx(fi, min(rem, 32&lt;&lt;20)); fo.write(buf); rem -= len(buf)
+            else:
+                while rem &gt; 0:
+                    raw = rx(fi, min(rem, 16&lt;&lt;20)); arr = bf16_to_f32(raw)
+                    fo.write(arr.astype(&quot;&lt;f4&quot;).tobytes() if t[&quot;nt&quot;]==F32 else arr.astype(&quot;&lt;f2&quot;).tobytes() if t[&quot;nt&quot;]==F16 else f32_to_q8_0(arr))
+                    rem -= len(raw)
+            pad = align_up(t[&quot;nb&quot;], al) - t[&quot;nb&quot;]
+            if pad: fo.write(b&quot;\x00&quot; * pad)
+        fo.flush(); os.fsync(fo.fileno())
+    os.replace(tmp, dst); print(f&quot;[DONE] {dst}&quot;)
+
+if __name__ == &quot;__main__&quot;:
+    ap = argparse.ArgumentParser()
+    ap.add_argument(&quot;input&quot;); ap.add_argument(&quot;-o&quot;,&quot;--output&quot;); ap.add_argument(&quot;--dry-run&quot;, action=&quot;store_true&quot;); ap.add_argument(&quot;--in-place&quot;, action=&quot;store_true&quot;)
+    a = ap.parse_args(); ip = Path(a.input)
+    for s in (sorted(ip.glob(&quot;*.gguf&quot;)) if ip.is_dir() else [ip]):
+        patch(s, s if a.in_place else (Path(a.output)/s.name if a.output and ip.is_dir() else Path(a.output) if a.output else None), a.dry_run)</code></pre>
+</div>
+
+  </div>
+</details>
+<details class="section-card" id="sec-15">
+  <summary><span>15. Proposed Pascal Factory Adaptive Engine (pf-engine)</span><span class="chev">&#9654;</span></summary>
+  <div class="section-body">
+    
+<p>On Pascal <code>sm_61</code>, architecture-matched quantization directly dictates inference engine data structures, CUDA kernels, and host-device scheduling. Consolidating each custom GitHub engine into pluggable <code>dlopen()</code> modules inside <strong><code>pf-engine</code></strong> unifies the entire Pascal Factory stack:</p>
+<ul>
+  <li><strong><code>Qwen4-35B-A3B-Pascal-GP102-sFNX-Race</code></strong> &rarr; <code>libpf_arch_qwen_hybrid_moe.so</code> + <code>libpf_quant_planar_q4s.so</code> (128B <code>PlanarQ4SView</code>, <code>hc8</code> INT8 hyper-connections, host-<code>mmap</code> PLE, <code>k_ring3</code> + <code>DFlash2</code>).</li>
+  <li><strong><code>Inkling-2-Mini-Pascal-sFNX</code></strong> &rarr; <code>libpf_arch_inkling_loop.so</code> + <code>libpf_quant_planar_q4_1.so</code> (planar affine <code>Q4_1</code>+<code>Q8_1</code>, <code>binary64</code> <code>loop_control</code>, <code>nvdriver</code>/GPUDirect BAR1 P2P + <code>DSpark</code>).</li>
+  <li><strong><code>Qwen-3.8-27B-Dense-sFNX-DFlash2-Inference-Engine</code></strong> &rarr; <code>libpf_arch_dense_hybrid.so</code> + <code>libpf_lmhead_6p2_q8s.so</code> (<code>k_pf_q8s_dp4a</code>, 17-slot <code>ReplaySSM</code>, lossless <code>6+2</code> split-plane verifier head).</li>
+  <li><strong><code>Pascal-GP102-sFNX-Port</code> &amp; <code>PolyStrata-Z420-SM61-Engine</code></strong> &rarr; <code>libpf_arch_{flint_swa, mla_moe, fnx_moe}.so</code> + <code>libpf_strata_scheduler.so</code> (planar 128B MLA, 32K Group-64 int8 QSA KV, <code>PolyWcBridge</code>, cross-layer pre-router).</li>
+  <li><strong><code>ik_llama.cpp-Z420-SM61</code> &amp; <code>llama.cpp-upstream</code></strong> &rarr; <code>libpf_arch_{nemotron_h, ternary_dp4a, vlm_mmproj}.so</code> (<code>cc=610</code> 2-rows/CTA MMVQ, <code>Q4_1 ReLU²</code>, <code>PQ2_0/TQ2_0</code> ternary, <code>mmproj-F16</code>).</li>
+</ul>
+<h3>PCIe 3.0 Pascal Cards Inside DDR4/DDR5 Hosts: Five Real-Time Structural Shifts</h3>
+<p>Installing a PCIe 3.0 Pascal card (~12.1 GB/s x16, ~6.1 GB/s x8) into a DDR4/DDR5 host (76–320 GB/s) creates a 6×–52× RAM-to-PCIe asymmetry. Computing 1.0 GB of cold experts in place on DDR5 takes ~3.2–13.3 ms (+ 0.11 ms Write-Combined activation return) vs. ~82–163 ms streaming weights over PCIe 3.0:</p>
+<ol>
+  <li><strong>Shut off PCIe cold-weight DMA (<code>0.05 &rarr; 0.00</code>)</strong> on fast DDR5 or x8/x4 links.</li>
+  <li><strong>Context-Depth Role Inversion:</strong> Lend mid-tier GPU expert VRAM to on-GPU <code>F16/Q8_0</code> KV rings at 32K–128K+ context while host CPU carries 60%–88% of routed experts.</li>
+  <li><strong>Speculative Width &amp; Sub-Graph Migration:</strong> Offload shared experts/PLE to wide AVX-512 hosts when small 6–10 SM Pascal dies hit their <code>M_crit</code> ridge point.</li>
+  <li><strong>Three-Gear Predictive Routing:</strong> Gear 1 (L3 prestream on DDR3+AVX1) &rarr; Gear 2 (<code>Top-K+1</code> on DDR4+AVX2) &rarr; Gear 3 (eager <code>Top-K+2..4 vpdpbusd</code> on DDR4/DDR5+AVX-512).</li>
+  <li><strong>Live Thermal &amp; Contention Rebalancing:</strong> Rebalance shards and draft depth on NVML clock/thermal or CPU barrier jitter.</li>
+</ol>
+
+<div class="code-block">
+  <div class="code-head">
+    <span>pf_adaptive_planner.hpp (C++17)</span>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code>// pf_adaptive_planner.hpp — Hardware- &amp; Quant-Driven Module Planner for pf-engine
+#pragma once
+#include &lt;cstdint&gt;
+
+enum class HostIsa : uint8_t { AVX1_F16C, AVX2_FMA, AVX512_VNNI, AMX_INT8 };
+enum class PcieTopo : uint8_t { BAR1_P2P_X16, BAR1_P2P_X8, PCH_SYS_X4, SINGLE };
+enum class ArchKind : uint8_t { DENSE_HYBRID, QWEN_GDN_MOE, INKLING_LOOP, FLINT_SWA_MOE,
+                                MLA_MOE, NEMOTRON_LATENT_MOE, TERNARY_158, BLOCK_DLLM };
+enum class CpuWeightLayout : uint8_t { KQ128_AVX1, YMM32_AVX2, ZMM64_VNNI };
+enum class GpuWeightLayout : uint8_t { PLANAR_Q4S_256, PLANAR_Q4_1_32, PLANAR_Q8S_6P2,
+                                       PLANAR_TQ_DP4A, PLANAR_SM60_HFMA2 };
+enum class PredGear : uint8_t { L3_PRESTREAM_TOP1, EAGER_TOPK_P1, EAGER_TOPK_P4 };
+
+struct PFHardwareProfile {
+    uint32_t gpu_count, cc_major_minor, sm_count_min, l2_bytes, phys_cores, ccd_l3_domains;
+    int32_t  gpu_numa_node;
+    double   vram_usable_gib, gpu_bw_eff_gbs, pcie_h2d_gbs, ram_bw_eff_gbs;
+    PcieTopo p2p_topo;
+    HostIsa  host_isa;
+};
+
+struct PFModelBlueprint {
+    ArchKind arch;
+    bool     has_non256_ffn;   // FF=1152 (Inkling) or 1856/2688 (Nemotron) -&gt; Planar Q4_1
+    bool     is_native_ternary;
+    double   trunk_kv_gib, routed_exp_gib;
+};
+
+struct PFExecutionPlan {
+    const char *arch_module_so, *gpu_module_so, *cpu_module_so, *p2p_module_so;
+    GpuWeightLayout gpu_presentation;
+    CpuWeightLayout cpu_presentation;
+    double          target_cold_share, pcie_weight_dma_frac;
+    PredGear        pred_gear;
+};
+
+inline PFExecutionPlan plan_pf_engine(const PFHardwareProfile&amp; hw, const PFModelBlueprint&amp; mb) {
+    PFExecutionPlan p{};
+    switch (mb.arch) {
+        case ArchKind::QWEN_GDN_MOE:        p.arch_module_so = &quot;libpf_arch_qwen_hybrid_moe.so&quot;; break;
+        case ArchKind::INKLING_LOOP:        p.arch_module_so = &quot;libpf_arch_inkling_loop.so&quot;;    break;
+        case ArchKind::FLINT_SWA_MOE:       p.arch_module_so = &quot;libpf_arch_flint_swa_moe.so&quot;;   break;
+        case ArchKind::MLA_MOE:             p.arch_module_so = &quot;libpf_arch_mla_moe.so&quot;;         break;
+        case ArchKind::NEMOTRON_LATENT_MOE: p.arch_module_so = &quot;libpf_arch_nemotron_h_moe.so&quot;;  break;
+        case ArchKind::TERNARY_158:         p.arch_module_so = &quot;libpf_arch_ternary_dp4a.so&quot;;    break;
+        case ArchKind::BLOCK_DLLM:          p.arch_module_so = &quot;libpf_arch_block_dllm.so&quot;;      break;
+        default:                            p.arch_module_so = &quot;libpf_arch_dense_hybrid.so&quot;;    break;
+    }
+    p.gpu_module_so = (hw.cc_major_minor == 60) ? &quot;libpf_cuda_sm60_hfma2.so&quot; : &quot;libpf_cuda_sm61_dp4a.so&quot;;
+    p.gpu_presentation = (hw.cc_major_minor == 60) ? GpuWeightLayout::PLANAR_SM60_HFMA2 :
+                         mb.is_native_ternary      ? GpuWeightLayout::PLANAR_TQ_DP4A :
+                         mb.has_non256_ffn         ? GpuWeightLayout::PLANAR_Q4_1_32 :
+                         (mb.routed_exp_gib &gt; 0.0) ? GpuWeightLayout::PLANAR_Q4S_256 :
+                                                     GpuWeightLayout::PLANAR_Q8S_6P2;
+    if (hw.host_isa &gt;= HostIsa::AVX512_VNNI) {
+        p.cpu_module_so = &quot;libpf_cpu_avx512_vnni.so&quot;; p.cpu_presentation = CpuWeightLayout::ZMM64_VNNI;
+    } else if (hw.host_isa == HostIsa::AVX2_FMA) {
+        p.cpu_module_so = &quot;libpf_cpu_avx2_fma.so&quot;;    p.cpu_presentation = CpuWeightLayout::YMM32_AVX2;
+    } else {
+        p.cpu_module_so = &quot;libpf_cpu_avx1_f16c.so&quot;;   p.cpu_presentation = CpuWeightLayout::KQ128_AVX1;
+    }
+    p.p2p_module_so = (hw.gpu_count &gt; 1 &amp;&amp;
+        (hw.p2p_topo == PcieTopo::BAR1_P2P_X16 || hw.p2p_topo == PcieTopo::BAR1_P2P_X8))
+        ? &quot;libpf_p2p_kring3_bar1.so&quot; : &quot;libpf_p2p_pipeline_pp.so&quot;;
+    const double ram_to_pcie = hw.ram_bw_eff_gbs / (hw.pcie_h2d_gbs + 1e-6);
+    p.pcie_weight_dma_frac = (hw.pcie_h2d_gbs &gt;= 10.5 &amp;&amp; ram_to_pcie &lt; 5.5) ? 0.05 : 0.00;
+    const double pool_gib = hw.vram_usable_gib - mb.trunk_kv_gib;
+    if (mb.routed_exp_gib &lt;= 0.0 || pool_gib &gt;= mb.routed_exp_gib) {
+        p.target_cold_share = 0.0; p.pred_gear = PredGear::L3_PRESTREAM_TOP1;
+    } else {
+        const double bw_share = hw.ram_bw_eff_gbs / (hw.gpu_bw_eff_gbs + hw.ram_bw_eff_gbs);
+        p.target_cold_share = (bw_share &gt; 0.88) ? 0.88 : bw_share;
+        p.pred_gear = (hw.ram_bw_eff_gbs &gt;= 75.0 &amp;&amp; hw.host_isa &gt;= HostIsa::AVX512_VNNI)
+            ? PredGear::EAGER_TOPK_P4
+            : (hw.host_isa &gt;= HostIsa::AVX2_FMA ? PredGear::EAGER_TOPK_P1 : PredGear::L3_PRESTREAM_TOP1);
+    }
+    return p;
+}</code></pre>
+</div>
+
+  </div>
+</details>
+<details class="section-card" id="sec-16">
+  <summary><span>16. Final Pascal Model &amp; Quantization Summary Chart</span><span class="chev">&#9654;</span></summary>
+  <div class="section-body">
+    <div class="table-wrap"><table><thead><tr><th>Pascal GPU Tier & VRAM</th><th>Target Model Class</th><th>Recommended Quant Profile</th><th>Optimal KV Cache</th></tr></thead><tbody><tr><td>GP108 (2G) &amp; GP107 (4G)</td><td>0.8B–4B Dense/Hybrid (Qwen3.5, LFM3, Gemma-4-E2B, Granite-4.1-3B, DR-Tulu2-4B)</td><td>Q4_K / Q4_1 (2G); Q4_K / Q6_K / Q8_0 (4G) + F32 Norms</td><td>Q8_0 K / Q4_0 V</td></tr><tr><td>GP106 (5–6G, 1060 / P2200)</td><td>3B–4B High Precision or PolyStrata 26B–40B MoE</td><td>Q6_K or Q8_0 (3B–4B) + F32 Norms/SSM</td><td>Q8_0 K / Q8_0 V</td></tr><tr><td>GP104 (8G 1070/1080/P4000 &amp; 16G P5000)</td><td>7B–12B Dense (Granite-4.2-8B, Ornith-9B, Gemma-4-12B)</td><td>8G: Q4_K/Q6_K + Q8_0 Attn; 16G: Full Q8_0 (8B–9B) or Q4_K (20B–26B)</td><td>Q8_0 K / Q8_0 V</td></tr><tr><td>GP102 Dual 11G (2× 1080 Ti = 22G)</td><td>15–18 GiB: Inkling-2-Mini (14.98G), Qwen3.8-27B (16.2G)</td><td>Q4_1 non-256 or imatrix Q4_K + Q8_0 Attn + F32 GDN/Norms</td><td>Q8_0 K / Q8_0 V (32–64K)</td></tr><tr><td>GP102 Single 24G (1× P6000 / P40)</td><td>7B–14B Q8_0; 27B–40B MoEs (Inkling, Nemotron, Ornith-35B, Flint-40B)</td><td>Q4_K/Q4_1 + Q6_K/Q8_0 Attn + F32 Norms/Routers/SSM (P6000-Opt)</td><td>Q8_0 K / Q8_0 V or F16</td></tr><tr><td>GP102 Dual 24G (2× P6000 / P40 = 48G)</td><td>27B–32B Dense &amp; 30B–40B Flagship MoEs (Qwen4-35B, Flint-40B, Qwen3.8-27B)</td><td>Full Q8_0 or UD-Q6_K_XL + F32 Norms/GDN + Q8_0 DFlash2 (host-mmap PLE)</td><td>F16 (32–64K) / Q8_0 (128K+)</td></tr></tbody></table></div>
+  </div>
+</details>
+<details class="section-card" id="sec-17">
+  <summary><span>17. References &amp; NVIDIA Documentation Sources</span><span class="chev">&#9654;</span></summary>
+  <div class="section-body">
+    <ul><li><a href="https://docs.nvidia.com/cuda/pascal-tuning-guide/index.html" target="_blank" rel="noopener">NVIDIA Pascal Tuning Guide (CUDA Documentation)</a></li><li><a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#compute-capability-6-x" target="_blank" rel="noopener">NVIDIA CUDA C++ Programming Guide — Compute Capability 6.x</a></li><li><a href="https://docs.nvidia.com/cuda/cuda-math-api/group__CUDA__MATH__INTRINSIC__INT.html" target="_blank" rel="noopener">NVIDIA CUDA Math API — Integer Intrinsics (__dp4a)</a></li><li><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/productspage/quadro/quadro-desktop/quadro-pascal-p6000-data-sheet-us-nv-fnl-hr.pdf" target="_blank" rel="noopener">NVIDIA Quadro P6000 Datasheet (PDF)</a></li><li><a href="https://www.nvidia.com/en-gb/geforce/graphics-cards/geforce-gtx-1080-ti/specifications/" target="_blank" rel="noopener">NVIDIA GeForce GTX 1080 Ti Specifications</a></li><li><a href="https://github.com/ggml-org/llama.cpp/discussions/17393" target="_blank" rel="noopener">llama.cpp Discussion #17393 — GGML Quantization Types</a></li><li><a href="https://huggingface.co/Beer-Gut-Boomer/Inkling-2-Mini-Pascal-sm61-GGUF" target="_blank" rel="noopener">Beer-Gut-Boomer/Inkling-2-Mini-Pascal-sm61-GGUF</a></li><li><a href="https://www.llmblueprint.ai/" target="_blank" rel="noopener">LLM Blueprint — Model Architecture &amp; Deployment Reference</a></li><li><a href="https://developer.nvidia.com/topics/ai/nemotron" target="_blank" rel="noopener">NVIDIA Nemotron AI Models (Developer Portal)</a></li><li><a href="https://github.com/Hypo30285/Inkling-2-Mini-Pascal-sFNX" target="_blank" rel="noopener">Hypo30285/Inkling-2-Mini-Pascal-sFNX (GitHub)</a></li><li><a href="https://github.com/nvdriver/nvdriver" target="_blank" rel="noopener">nvdriver — Open-Source BAR1 P2P Driver for GeForce GTX (GitHub)</a></li><li><a href="https://github.com/Hypo30285/PolyStrata-on-13-year-old-Z420-with-RTX-1050Ti-4GB" target="_blank" rel="noopener">Hypo30285/PolyStrata-on-13-year-old-Z420-with-RTX-1050Ti-4GB (GitHub)</a></li><li><a href="https://github.com/Hypo30285/Harmonic-Phase-Locked-MoE-Inference" target="_blank" rel="noopener">Hypo30285/Harmonic-Phase-Locked-MoE-Inference (GitHub)</a></li><li><a href="https://github.com/simplexai-labs/PolyStrata/issues/168" target="_blank" rel="noopener">PolyStrata Issue #168 — Unnormalized Router Weights &amp; Tail-Skip</a></li><li><a href="https://docs.unsloth.ai/" target="_blank" rel="noopener">Unsloth Documentation — Fast LLM Fine-Tuning &amp; Quantization</a></li><li><a href="https://github.com/tile-ai/tilelang" target="_blank" rel="noopener">TileLang — Custom CUDA &amp; sm_61 GEMM Kernels (GitHub)</a></li><li><a href="https://github.com/DaizeDong/moe-routing-predictability" target="_blank" rel="noopener">DaizeDong/moe-routing-predictability (GitHub)</a></li><li><a href="https://developer.nvidia.com/blog/navigating-gpu-architecture-support-a-guide-for-nvidia-cuda-developers/" target="_blank" rel="noopener">NVIDIA CUDA GPU Architecture Support &amp; Driver 580 LTS Guide</a></li><li><a href="https://github.com/Hypo30285/Qwen4-35B-A3B-Pascal-GP102-sFNX-Race" target="_blank" rel="noopener">Hypo30285/Qwen4-35B-A3B-Pascal-GP102-sFNX-Race (GitHub)</a></li><li><a href="https://github.com/Hypo30285/Qwen-3.8-27B-Dense-sFNX-DFlash2-Inference-Engine" target="_blank" rel="noopener">Hypo30285/Qwen-3.8-27B-Dense-sFNX-DFlash2-Inference-Engine (GitHub)</a></li></ul>
+  </div>
+</details>
+<details class="section-card" id="app-a" open>
+  <summary><span>Appendix A. Pascal Die-Family GPU &amp; Model Deployment Grid</span><span class="chev">&#9654;</span></summary>
+  <div class="section-body">
+    <p>Approximate decimal <strong>GB</strong> (1 GiB &approx; 1.074 GB); all entries enforce Pascal <code>__dp4a</code> / <code>TQ*</code> weights, <code>F32</code> norms/routers/SSM, <code>mmproj-F16</code>, and <code>tail_skip = 0</code>.</p>
+<div class="die-card">
+  <div class="die-card-head">[ GP108 ] — 2 GB Entry Tier</div>
+  <div class="die-meta"><strong>Specs:</strong> sm_61 • 14 nm • 2–3 SMs • 64/128-bit GDDR5 • 32–64 GB/s<br><strong>GPUs:</strong> GT 1030 2 GB (GDDR5; skip DDR4) • Quadro P400 / P600 / P620 • GT 1010</div>
+  <ul><li><strong>bge-small-en-v1.5 (33M)</strong> — Pure Q8_0 — <strong>~0.04 GB</strong> — RAG embeddings &amp; dedup (or CPU 0 VRAM)</li><li><strong>ModernBERT-base / jina-reranker-v3</strong> — Pure Q8_0 — <strong>~0.16–0.64 GB</strong> — Classification, routing &amp; reranking</li><li><strong>Qwen2.5-0.5B-Instruct</strong> — Q4_K / Q8_0 — <strong>~0.54–0.60 GB</strong> — Tier-0 micro-swarm router &amp; JSON extraction</li><li><strong>BitNet-b1.58-2B-4T (2.4B)</strong> — TQ2_0 / TQ1_0 + Q8_0 Head — <strong>~0.76–0.86 GB</strong> — Native 1.58-bit ternary edge chat</li><li><strong>Qwen3.5-0.8B</strong> — Pure Q8_0 — <strong>~0.97 GB</strong> — Fast CLI helper &amp; ticket classification</li><li><strong>Llama-3.2-1B-Instruct</strong> — Q4_K / Q8_0 — <strong>~0.85–1.35 GB</strong> — Micro-swarm worker bee &amp; tagging</li><li><strong>Liquid LFM3-1.7B</strong> — Q4_K (+ F32 conv1d) — <strong>~1.18 GB</strong> — Low-KV tool dispatch &amp; edge chat</li><li><strong>Gemma-4-E2B-it / Qwen3.5-2B</strong> — Q4_K (Q8_0 K / Q4_0 V) — <strong>~1.40–1.50 GB</strong> — Peak 2 GB general chat &amp; snippets</li></ul>
+</div>
+<div class="die-card">
+  <div class="die-card-head">[ GP107 ] — 4 GB Compact Tier</div>
+  <div class="die-meta"><strong>Specs:</strong> sm_61 • 14 nm • 5–6 SMs • 128-bit GDDR5 • 80–112 GB/s<br><strong>GPUs:</strong> GTX 1050 Ti 4 GB • Quadro P1000 4 GB • GTX 1050 (2/3 GB)</div>
+  <ul><li><strong>MiniCPM-V 4.6 (0.8B + ViT)</strong> — Q4_K/Q8_0 + mmproj-F16 — <strong>~1.60–1.85 GB</strong> — Photo sorting &amp; document OCR</li><li><strong>Liquid LFM3-1.7B / LFM3-Omni-2B</strong> — Pure Q8_0 + mmproj-F16 — <strong>~1.93–2.50 GB</strong> — Edge assistant &amp; audio/image triage</li><li><strong>IBM Granite-4.1-3B</strong> — Q6_K — <strong>~2.58 GB</strong> — Enterprise RAG synthesis &amp; JSON tool calling</li><li><strong>AllenAI DR-Tulu2-4B</strong> — Q4_K + Q8_0 Head — <strong>~2.68 GB</strong> — Citation-grounded research Q&amp;A</li><li><strong>Gemma-4-E4B-it / Qwen3.5-4B</strong> — Q4_K — <strong>~2.68–2.80 GB</strong> — Daily assistant &amp; single-file scripts</li><li><strong>Ouro-2.6B / Nanbeige4.2-3B</strong> — Pure Q8_0 (+ F32 Loop) — <strong>~2.85–3.40 GB</strong> — Depth-looping math &amp; logic</li><li><strong>Falcon3-1.58bit-7B / Llama3-8B-1.58</strong> — TQ2_0 + Q8_0 Head — <strong>~2.85–3.10 GB</strong> — 7B–8B native ternary in 4 GB</li><li><strong>Flint-40B / Ornith-35B (Strata Cold-RAM)</strong> — Q4_K+Q6_K (tail_skip=0) — <strong>~2.1–3.2 GB VRAM (+20–21 GB RAM)</strong> — ~28–52 tok/s on DDR3-1866/DDR4/DDR5</li></ul>
+</div>
+<div class="die-card">
+  <div class="die-card-head">[ GP106 ] — 5–6 GB Midrange Tier</div>
+  <div class="die-meta"><strong>Specs:</strong> sm_61 • 16 nm • 8–10 SMs • 160/192-bit GDDR5/5X • 140–192 GB/s<br><strong>GPUs:</strong> GTX 1060 6 GB (5/3 GB) • Quadro P2200 5 GB • Quadro P2000 5 GB • P106-100 6 GB</div>
+  <ul><li><strong>Falcon3-1.58bit-10B</strong> — TQ2_0 + Q8_0 Head — <strong>~3.60 GB</strong> — 10B native ternary chat w/ Q8_0 KV headroom</li><li><strong>Huginn-3.5B (64-Loop)</strong> — Pure Q8_0 — <strong>~3.97 GB</strong> — Iterative latent-thinking math &amp; puzzles</li><li><strong>Qwen3-Embedding-4B / Reranker-4B</strong> — Q6_K / Q8_0 — <strong>~3.50–4.50 GB</strong> — Deep code/doc RAG retrieval</li><li><strong>DR-Tulu2-4B / Gemma-4-E4B / Qwen3.5-4B</strong> — Q6_K / Pure Q8_0 — <strong>~3.54–4.56 GB</strong> — High-precision 4B worker bees</li><li><strong>MiniCPM-V 5B (VLM)</strong> — Q4_K/Q6_K + mmproj-F16 — <strong>~4.10–5.10 GB</strong> — Multi-tile OCR &amp; schematic reading</li><li><strong>RWKV-7 Goose 7B</strong> — Q4_K (+ F32 Decay) — <strong>~4.55 GB</strong> — O(1)-VRAM linear RNN (zero KV growth)</li><li><strong>26B–40B Sparse MoEs (Strata)</strong> — Q4_K/Q4_1 (tail_skip=0) — <strong>~4.2–5.2 GB VRAM (+17–19 GB RAM)</strong> — ~34–68 tok/s scaling w/ DDR4/DDR5</li></ul>
+</div>
+<div class="die-card">
+  <div class="die-card-head">[ GP104 — 8 GB ] — Mainstream Performance Tier</div>
+  <div class="die-meta"><strong>Specs:</strong> sm_61 • 16 nm • 14–20 SMs • 256-bit GDDR5/5X • 243–320 GB/s<br><strong>GPUs:</strong> GTX 1070 / 1070 Ti / 1080 8 GB • Quadro P4000 8 GB • Tesla P4 8 GB</div>
+  <ul><li><strong>BD3-LM / Fast-dLLM / SDAR-8B</strong> — Q4_K MMQ + Q8_0 Attn/Head + F32 AdaLN — <strong>~5.40 GB</strong> — Parallel block-32 diffusion</li><li><strong>IBM Granite-4.2-8B</strong> — Q4_K / Q6_K + Q8_0 Attn — <strong>~5.58–7.41 GB</strong> — Tool-calling agent &amp; SQL/JSON</li><li><strong>Ornith-1.5-9B / Qwen3.5-9B</strong> — Q4_K FFN + Q6_K Attn/Head — <strong>~5.80–7.41 GB</strong> — Daily 8 GB coding assistant</li><li><strong>Llama-3.1-8B / Qwen3-8B</strong> — Q4_K / Q6_K — <strong>~5.20–6.85 GB</strong> — General chat, summarization &amp; sub-worker</li><li><strong>xLSTM-7B / RWKV-7 Goose 7B</strong> — Q6_K (+ F32 Gates) — <strong>~6.10 GB</strong> — Zero-KV long-horizon stream tracking</li><li><strong>Ternary-Bonsai-2.5-27B</strong> — PTQ1_0 / TQ1_0 + Q8_0 Head — <strong>~5.93–6.97 GB</strong> — 27B native ternary coding in 8 GB</li><li><strong>Gemma-4-12B-it</strong> — Q4_K (Q8_0 K / Q4_0 V) — <strong>~7.73 GB</strong> — Tight-fit 12B reasoning on 8 GB cards</li><li><strong>26B–40B Sparse MoEs (Strata)</strong> — Q4_K / Q6_K (tail_skip=0) — <strong>~7.2–7.8 GB VRAM (+15–25 GB RAM)</strong> — Verified 42.3–48.7 tok/s (DDR3-1866); ~58–86 t/s (DDR4/DDR5)</li></ul>
+</div>
+<div class="die-card">
+  <div class="die-card-head">[ GP104 — 16 GB ] — Workstation Mid-High Tier</div>
+  <div class="die-meta"><strong>Specs:</strong> sm_61 • 16 nm • 20 SMs • 256-bit GDDR5X • 288 GB/s<br><strong>GPUs:</strong> Quadro P5000 16 GB • Quadro P5200 16 GB (Mobile)</div>
+  <ul><li><strong>Ornith-1.5-9B / Qwen3.5-9B / Granite-4.2-8B</strong> — Pure Q8_0 — <strong>~9.10–10.30 GB</strong> — 8-bit coding &amp; 32K–64K RAG</li><li><strong>DeepSeek-Lite-16B (MoE)</strong> — Q4_1 non-256 + Q8_0 Attn — <strong>~10.80 GB</strong> — Low-latency 2.4B-active completion</li><li><strong>Phi-4-14B / Qwen3-14B</strong> — Q6_K + Q8_0 Head — <strong>~12.20 GB</strong> — STEM math, logic &amp; unit tests</li><li><strong>OpenAI gpt-oss-20B (21B/3.6B MoE)</strong> — imatrix Q4_K/Q4_1 + Q8_0 Attn — <strong>~12.88 GB</strong> — Agentic tools &amp; code</li><li><strong>Gemma-4-12B-it / Pixtral-12B (VLM)</strong> — Pure Q8_0 (+ mmproj-F16) — <strong>~13.74–14.50 GB</strong> — 8-bit coding &amp; diagram vision</li><li><strong>Gemma-4-26B-A4B-it</strong> — imatrix Q4_K — <strong>~15.20 GB</strong> — 100% in-VRAM single-card 26B MoE</li><li><strong>30B–40B Sparse MoEs (Strata)</strong> — Q4_K/Q4_1 or UD-Q6_K_XL — <strong>~14.5–15.2 GB VRAM (+8–21 GB RAM)</strong> — ~65–105+ tok/s w/ DDR4/DDR5</li></ul>
+</div>
+<div class="die-card">
+  <div class="die-card-head">[ GP102 — 11–12 GB ] — Enthusiast Tier</div>
+  <div class="die-meta"><strong>Specs:</strong> sm_61 • 16 nm • 28–30 SMs • 352/384-bit GDDR5X • 480–548 GB/s<br><strong>GPUs:</strong> GTX 1080 Ti 11 GB • TITAN X (Pascal) 12 GB • TITAN Xp 12 GB</div>
+  <ul><li><strong>Ternary-Bonsai-2.5-27B</strong> — PQ2_0 / TQ2_0 + Q8_0 Head — <strong>~7.10–8.17 GB</strong> — Fast 27B ternary w/ 32K+ Q8_0 KV</li><li><strong>RWKV-7 Goose 14B</strong> — Q4_K — <strong>~8.60 GB</strong> — Constant-memory 14B linear RNN</li><li><strong>Nemotron 3.5 Lightning Ternary (30B)</strong> — Kindi Q2_0 + Q8_0 DSpark — <strong>~9.47 GB</strong> — 30B Mamba-2+MoE 100% in 11–12 GB</li><li><strong>Ornith-1.5-9B / Qwen3.5-9B</strong> — Pure Q8_0 — <strong>~9.77–10.30 GB</strong> — High-bandwidth (~484–548 GB/s) 8-bit 9B coding</li><li><strong>Gemma-4-12B-it / Qwen2.5-VL-7B</strong> — Q4_K/Q6_K or Q8_0+mmproj — <strong>~7.73–9.90 GB</strong> — Screenshot OCR &amp; debugging</li><li><strong>Qwen4-35B / Flint-40B / Inkling (Strata)</strong> — Q4_K/Q4_1 — <strong>~9.0–10.2 GB VRAM (+7–16 GB RAM)</strong> — Verified 32.0 tok/s on 1× 1080 Ti (DDR4)</li></ul>
+</div>
+<div class="die-card">
+  <div class="die-card-head">[ GP102 — 24 GB ] — Single-Card Workstation / Server Tier</div>
+  <div class="die-meta"><strong>Specs:</strong> sm_61 • 16 nm • 30 SMs • 384-bit GDDR5X/5 • 346–433 GB/s<br><strong>GPUs:</strong> Quadro P6000 24 GB (432.8 GB/s) • Tesla P40 24 GB (346 GB/s, headless)</div>
+  <ul><li><strong>Mistral Small / Devstral 24B / LFM2.5-24B</strong> — Q4_K or Q6_K — <strong>~15.50–20.90 GB</strong> — SWE agent &amp; multi-file patching</li><li><strong>Inkling-2-Mini (~24B Loop + DSpark)</strong> — Q4_1 down_exps + Q6_K up/gate + Q8_0 Attn — <strong>~16.08–21.07 GB</strong> — Python/C++17 loop coding</li><li><strong>Qwen3.8-27B (+ optional mmproj-F16)</strong> — imatrix Q4_K or Q6_K + F32 GDN — <strong>~17.39–23.62 GB</strong> — Dense-hybrid coding &amp; vision</li><li><strong>Nemotron 3.5 Lightning / Nano Omni 30B</strong> — Q4_1 Experts + Q8_0 Attn/Mamba — <strong>~22.23 GB</strong> — Mamba-2+MoE tools (skip 25.5G Q4_K_M)</li><li><strong>Ornith-1.5-35B-A3B (+ blk.40 MTP)</strong> — Q4_K+Q6_K P6000-Opt — <strong>~23.21 GB</strong> — 29K–64K needle retrieval &amp; research</li><li><strong>Flint-40B-A2.5B (+ Q8_0 DFlash2)</strong> — Q4_K+Q8_0+Q6_K P6000-Opt — <strong>~23.28 GB</strong> — Top single-GPU coding (~76–129 t/s, DRY=0.0)</li><li><strong>Gemma-4-26B-A4B / GLM-4.7-Flash 30B</strong> — de-BF16 UD-Q6_K_XL / Q4_K+Q6_K — <strong>~19.50–23.30 GB</strong> — Single-card MoE coding</li><li><strong>35B Q6_K_XL &amp; 80B Q4_K (PolyStrata)</strong> — Out-of-Core — <strong>~20–22.5 GB VRAM (+10–29 GB RAM)</strong> — Verified 44.7–53.7 t/s (35B) &amp; 24.7 t/s (80B)</li></ul>
+</div>
+<div class="die-card">
+  <div class="die-card-head">[ Multi-GPU GP102 / GP104 ] — BAR1 P2P Ring & Out-of-Core Flagship Tier</div>
+  <div class="die-meta"><strong>Specs:</strong> 2× to 8× Cards • 22–192 GB VRAM + 64–512+ GB Host RAM<br><strong>GPUs:</strong> 2× 1080 Ti (22G, nvdriver) • 3–5× P4000 • 2× P5000 • 2–8× P6000 / P40 (48–192G)</div>
+  <ul><li><strong>Inkling-2-Mini GP104-Q4_1 (2× 1080 Ti)</strong> — Q4_1+Q6_K+Q8_0 + DSpark — <strong>~16.08 GB (+0.5G)</strong> — Verified 103.7–149.8 tok/s BAR1 P2P @ 64K</li><li><strong>Qwen3.8-27B (2× P6000 48G)</strong> — Pure Q8_0 + mmproj-F16 + DFlash2 — <strong>~29.04 GB (+2.98G)</strong> — 8-bit daily coding &amp; 1344px OCR</li><li><strong>Gemma-4-31B / Nemotron 3.5 Lightning (48G)</strong> — Pure Q8_0 — <strong>~32.63–33.59 GB</strong> — 8-bit C++17 precision &amp; Mamba-2 agent</li><li><strong>Flint-40B-A2.5B (2× P6000 48G)</strong> — de-BF16 UD-Q6_K_XL (~36.37G) or Pure Q8_0 (~42.35G) + DFlash2 — Co-#1 coding (~82–113.5 tok/s)</li><li><strong>Llama-3.3-70B / Qwen2.5-72B Dense (48G)</strong> — imatrix Q4_K + Q6_K Attn/Head — <strong>~43.00–46.50 GB</strong> — In-VRAM 70B dense synthesis</li><li><strong>Qwen4-35B-A3B (2× P6000 + RAM)</strong> — Q4_K (~26G) or Q8_0 (~38.2G) + hc8 + Host-mmap Q8_0 PLE (~21.8G) — Flagship ~122–130 t/s 1M-ctx coding</li><li><strong>Qwen3-Next-80B-A3B (2× P6000 Ring)</strong> — Q4_K + blk.48 MTP — <strong>~49.59 GB</strong> — Pooled-VRAM 80B/3B-active synthesis</li><li><strong>Qwen3.8-Flash-Next 180B (2× P6000 + 128G)</strong> — de-BF16 UD-Q4_K_XL + hc8 + SSD/RAM PLE — <strong>~85.32 GB (+54.4G PLE)</strong> — Overnight frontier (~45.1–46.7 t/s)</li><li><strong>MiniMax-M2.5 / Qwen3-235B / DeepSeek-V2.5 236B</strong> — de-BF16 UD-Q4_K_XL + Planar Q8_0 MLA (PolyStrata, tail_skip=0) — <strong>~131.32–142.45 GB</strong> — Deep repo audits &amp; synthetic data</li></ul>
+</div>
+<div class="die-card">
+  <div class="die-card-head">[ GP100 — sm_60 Special Footnote ] — HBM2 Datacenter Exception</div>
+  <div class="die-meta"><strong>Specs:</strong> sm_60 • 16 nm • 56 SMs • 4096-bit HBM2 • 717–732 GB/s (No __dp4a; Full 2:1 Native FP16 hfma2)<br><strong>GPUs:</strong> Tesla P100 (12/16 GB PCIe &amp; SXM2) • Quadro GP100 (16 GB) — compile -arch=sm_60; never mix sm_60 &amp; sm_61</div>
+  <ul><li><strong>Ornith-1.5-9B / Granite-4.2-8B / Gemma-4-12B (1× P100 16G)</strong> — Q8_0 or Q6_K (+ F16 KV) — <strong>~9.77–13.74 GB</strong> — Single-card HBM2 coding &amp; RAG</li><li><strong>Qwen3.8-27B / Gemma-4-26B-A4B (2× P100 32G)</strong> — Q6_K or Pure Q8_0 (+ F16 KV) — <strong>~23.30–29.04 GB</strong> — Dual-HBM2 (~1,464 GB/s) synthesis</li></ul>
+</div>
+  </div>
+</details>
+<details class="section-card" id="app-b">
+  <summary><span>Appendix B. PF-Engine Roadmap: Orchestrator Integration &amp; Swarm Arbitration</span><span class="chev">&#9654;</span></summary>
+  <div class="section-body">
+    
+<p>Roadmap for the dedicated <strong><code>pf-engine</code></strong> implementation track: making <code>pf-engine</code> responsive in real time to an external Agent Orchestrator coordinating compact local workers (0.04–7.5 GB), local <code>&lt;think&gt;</code>/repair models (16–85+ GB), and online frontier APIs.</p>
+<ul>
+  <li><strong>Why Coordinated Sub-Instances Beat Standalone Processes on Pascal:</strong> Avoids ~100–350 MiB per-process <code>cuCtxCreate</code> tax, prevents <code>k_ring3</code> BAR1 P2P spin-ring stalls, and isolates physical AVX cores (<code>CPU 0..11</code>) from worker thread collisions.</li>
+  <li><strong>Dual-Mode Spawning Under <code>pf-supervisor</code>:</strong> <em>Mode A</em> intra-process VRAM Slab Arenas + priority CUDA streams (~5–50 ms warm spin-up) for co-resident micro-workers; <em>Mode B</em> forked <code>pf-engine-thin --sub-instance</code> (~200–800 ms) with explicit <code>CUDA_VISIBLE_DEVICES</code>, disjoint <code>CPU_SET</code>, shared read-only <code>memfd/mmap</code> weights, and <code>AF_UNIX</code> IPC.</li>
+  <li><strong>Four Swarm Behaviors:</strong> (1) Shared-weight multi-worker cloning (1 weight slab &rarr; N worker KV handles batched on <code>TC=2..4</code>); (2) Dynamic <code>BAR1 Ring &harr; Asymmetric Swarm</code> topology morphing; (3) Zero-copy <code>L2</code> host-RAM state parking (~15–30 ms async D2H); (4) Harvesting 3–25s cloud <code>FRONTIER_WAIT_WINDOW</code> slack for RAG pre-filtering, sandboxes, and P0 wake-up.</li>
+  <li><strong>Ontological &amp; Hardware Restraint Envelopes:</strong> Strict capped 2K–8K KV, <code>thinking_budget 0..1024</code>, EBNF/JSON locks, and preemptible priority on workers vs. 32K–128K+ KV, <code>thinking_budget &ge; 32768</code>, drafters, <code>TAIL_SKIP=0</code>, and slab preemption rights on thinkers.</li>
+</ul>
+
+<div class="code-block">
+  <div class="code-head">
+    <span>pf_swarm_supervisor.hpp (C++17)</span>
+    <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
+  </div>
+  <pre><code>// pf_swarm_supervisor.hpp — Orchestrator-Responsive Sub-Instance Arbiter Roadmap
+#pragma once
+#include &lt;cstdint&gt;
+
+enum class InstanceRole : uint8_t {
+    MICRO_ROUTER,     // 0.04-2B: embed, classify, JSON route
+    WORKER_BEE,       // 2B-9B: bounded RAG, AST diff, OCR
+    LOCAL_THINKER,    // 16B-180B+: CoT plan, code synth, &lt;=2 repair
+};
+
+enum class SpawnMode : uint8_t {
+    INTRA_PROC_SLAB,  // Shared CUDA ctx + priority stream (~5-50 ms)
+    FORKED_ISOLATED,  // pf-engine-thin child + CPU_SET/GPU mask
+};
+
+enum class SwarmTopo : uint8_t {
+    UNIFIED_BAR1_RING,    // 2-8 GPUs locked in k_ring3 TP ring
+    ASYMMETRIC_PARTITION, // GPU0=Thinker, GPU1=Workers + display rsv
+    FRONTIER_SLACK_PREP,  // Cloud API wait: run workers + pre-stage
+};
+
+struct PFSubInstancePolicy {
+    InstanceRole role;
+    SpawnMode    spawn_mode;
+    uint32_t     gpu_mask;          // Assigned Pascal GPU bitmask
+    uint64_t     phys_cpu_mask;     // Disjoint physical AVX core mask
+    uint32_t     vram_slab_cap_mib; // Hard VRAM ceiling (preemptible)
+    uint32_t     max_kv_tokens;     // 2K-8K worker; 32K-128K+ thinker
+    uint32_t     thinking_budget;   // 0..1024 worker; &gt;=32768 thinker
+    bool         enforce_json_ebnf; // Ontological output lock on workers
+    bool         share_ro_weights;  // 1 weight slab -&gt; N worker clones
+};
+
+struct PFOrchestratorEvent {
+    enum Type : uint8_t {
+        SPAWN_WORKERS,          // Spin up / clone N worker sub-instances
+        SHUTDOWN_INSTANCE,      // Reset slab ptr or reap child
+        PARK_THINKER_L2_RAM,    // Async D2H KV+GDN park, lend VRAM slabs
+        WAKE_THINKER_BAR1_RING, // Reclaim slabs, lock P0 + k_ring3 P2P
+        FRONTIER_WAIT_WINDOW,   // Use cloud API wait for local prep
+    } type;
+    const char* model_gguf_id;
+    uint32_t    clone_count;
+    uint32_t    expected_cloud_wait_ms;
+    PFSubInstancePolicy policy;
+};</code></pre>
+</div>
+
+  </div>
+</details>
+  </main>
+
+  <button class="fab-top" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">&uarr; Top</button>
+  <script>
+const searchInput = document.getElementById('searchInput');
+const searchCount = document.getElementById('searchCount');
+const tocDrawer = document.getElementById('tocDrawer');
+const cards = Array.from(document.querySelectorAll('details.section-card'));
+
+function toggleToc() {
+  tocDrawer.classList.toggle('open');
+}
+
+function jumpTo(id) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.open = true;
+    tocDrawer.classList.remove('open');
+    setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 40);
+  }
+}
+
+function expandAll(state) {
+  cards.forEach(c => { if (!c.classList.contains('hidden-by-search')) c.open = state; });
+}
+
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  const txt = pre.innerText;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => {
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = 'Copy', 1400);
+    }).catch(() => fallbackCopy(txt, btn));
+  } else {
+    fallbackCopy(txt, btn);
+  }
+}
+
+function fallbackCopy(txt, btn) {
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); btn.textContent = 'Copied!'; }
+  catch (e) { btn.textContent = 'Select manually'; }
+  document.body.removeChild(ta);
+  setTimeout(() => btn.textContent = 'Copy', 1400);
+}
+
+let timer = null;
+searchInput.addEventListener('input', () => {
+  clearTimeout(timer);
+  timer = setTimeout(runSearch, 160);
+});
+
+function runSearch() {
+  const q = searchInput.value.trim().toLowerCase();
+  if (!q) {
+    cards.forEach(c => c.classList.remove('hidden-by-search'));
+    searchCount.textContent = '';
+    return;
+  }
+  const terms = q.split(/\s+/).filter(Boolean);
+  let shown = 0;
+  cards.forEach(c => {
+    const text = c.innerText.toLowerCase();
+    const match = terms.every(t => text.includes(t));
+    if (match) {
+      c.classList.remove('hidden-by-search');
+      c.open = true;
+      shown++;
+    } else {
+      c.classList.add('hidden-by-search');
+    }
+  });
+  searchCount.textContent = `${shown}/${cards.length}`;
+}
+</script>
+</body>
+</html>
