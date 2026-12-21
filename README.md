@@ -3,13 +3,13 @@
 ![Pascal sm_61 Quantization Guide](assets/pascal_quant_guide_banner.png)
 
 <p align="center">
-  <a href="https://github.com/Hypo30285/Pascal-Factory"><img src="https://img.shields.io/badge/Pascal_Factory-Flagship_Suite-00E5A0?style=for-the-badge&logo=github&logoColor=000" alt="Pascal Factory"></a>
+  <a href="https://huggingface.co/spaces/Beer-Gut-Boomer/Pascal-sm61-Architecture-Guide"><img src="https://img.shields.io/badge/Pascal_Factory-Flagship_Suite-00E5A0?style=for-the-badge&logo=github&logoColor=000" alt="Pascal Factory"></a>
   <a href="https://huggingface.co/Beer-Gut-Boomer"><img src="https://img.shields.io/badge/Hugging_Face-Audited_GGUFs-FFD21E?style=for-the-badge&logo=huggingface&logoColor=000" alt="Hugging Face"></a>
   <a href="https://huggingface.co/spaces/Beer-Gut-Boomer/Pascal-sm61-Architecture-Guide"><img src="https://img.shields.io/badge/HF_Space-Interactive_Hub-C084FC?style=for-the-badge&logo=huggingface&logoColor=000" alt="HF Space"></a>
   <a href="https://hypo30285.github.io/pascal-factory-monitor/"><img src="https://img.shields.io/badge/Live_Monitor-Read--Only-38BDF8?style=for-the-badge&logo=githubpages&logoColor=000" alt="Monitor"></a>
 </p>
 
-**Part of [Pascal Factory by `Beer_Gut_Boomer`](https://github.com/Hypo30285/Pascal-Factory).**  
+**Part of [Pascal Factory by `Beer_Gut_Boomer`](https://huggingface.co/spaces/Beer-Gut-Boomer/Pascal-sm61-Architecture-Guide).**  
 NVIDIA Pascal (`sm_61`, zero Tensor Cores, native INT8 `__dp4a`) paired with older workstations (such as Intel Ivy Bridge `AVX1+F16C` without `AVX2`/`FMA`/`BMI2`) places strict silicon constraints on which quantization formats run accurately and fast.
 
 ---
@@ -47,7 +47,7 @@ NVIDIA Pascal (`sm_61`, zero Tensor Cores, native INT8 `__dp4a`) paired with old
 
 ## Related Links
 
-- **Flagship Suite:** [`Hypo30285/Pascal-Factory`](https://github.com/Hypo30285/Pascal-Factory)
+- **Flagship Suite:** [`Hypo30285/Pascal-Factory`](https://huggingface.co/spaces/Beer-Gut-Boomer/Pascal-sm61-Architecture-Guide)
 - **Audited Model Vault:** [`huggingface.co/Beer-Gut-Boomer`](https://huggingface.co/Beer-Gut-Boomer)
 - **Complete HF Collection:** [Pascal Factory — Complete `sm_61` Suite](https://huggingface.co/collections/Beer-Gut-Boomer/pascal-sm-61-tuned-llm-and-engine-suite-6b201cb3437f5c528d392120)
 - **Q4R Race Engine:** [`Hypo30285/Qwen4-35B-A3B-Pascal-GP102-sFNX-Race`](https://github.com/Hypo30285/Qwen4-35B-A3B-Pascal-GP102-sFNX-Race)
